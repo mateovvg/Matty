@@ -1,0 +1,4 @@
+Put the GIFs that go with the text messages here.
+Name = the "gif" value in CONFIG.telegrams (no extension):
+  lilly.gif   moudir.gif   cosmo.gif   nef.gif
+Any of gif / webp / png / jpg works. Missing file = the card simply shows without a GIF.
