@@ -1,6 +1,23 @@
 <!DOCTYPE html>
 <html lang="en" dir="ltr">
 <head>
+    <script>
+    /* 🎂 BIRTHDAY PAGE AUTO-OPEN (runs first, before the site loads).
+       On Matty's birthday — by QATAR time — the visitor lands on the special birthday page first; its "Go to the main site" button
+       brings them back here (?nobday=1, and the tab remembers it, so there is no loop). Test any day with  ?bdaypage=1  ·  skip it with  ?nobday=1
+       ✏️ month/day must match BIRTHDAY in the main script · page = the file that lives next to index.html */
+    window.BDAY_PAGE = { url: 'birthday-flow-sample.html', month: 12, day: 29, tz: 'Asia/Qatar', auto: true, flag: 'matty-bday-page-seen' };
+    (function () { try {
+        var B = window.BDAY_PAGE, q = location.search;
+        if (!B.auto || /[?&]nobday=1\b/.test(q) || /[?&]birthday=1\b/.test(q)) return;
+        var force = /[?&]bdaypage=1\b/.test(q), on = force;
+        if (!on) { var p = new Intl.DateTimeFormat('en-US', { timeZone: B.tz, month: 'numeric', day: 'numeric' }).formatToParts(new Date()), m = 0, d = 0;
+            p.forEach(function (x) { if (x.type === 'month') m = +x.value; if (x.type === 'day') d = +x.value; }); on = m === B.month && d === B.day; }
+        if (!on) return;
+        try { if (!force && sessionStorage.getItem(B.flag)) return; } catch (e) {}
+        location.replace(B.url + '?from=main');
+    } catch (e) {} })();
+    </script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Matty — the cute and the only cute. A playful, interactive fan site with hidden secrets, mini games and a 3D gallery.">
@@ -1195,8 +1212,8 @@
         @keyframes photoShimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
 
         .polaroid-cap { margin: .85rem .3rem 0; display: flex; align-items: baseline; justify-content: space-between; gap: .6rem; }
-        .polaroid-cap .t { font-family: 'Dela Gothic One', 'Arial Black', sans-serif; font-weight: 400; font-size: .92rem; text-transform: uppercase; color: var(--cream); }
-        .polaroid-cap .n { font-size: 9px; font-weight: 800; letter-spacing: .22em; color: var(--cream); opacity: .45; flex: none; }
+        .polaroid-cap .t { font-family: 'Dela Gothic One', 'Arial Black', sans-serif; font-weight: 400; font-size: .92rem; text-transform: uppercase; color: var(--on-bg, var(--cream)); }
+        .polaroid-cap .n { font-size: 9px; font-weight: 800; letter-spacing: .22em; color: var(--on-bg, var(--cream)); opacity: .85; flex: none; }
 
         /* full-screen lightbox when a photo is tapped */
         .gallery-lightbox {
@@ -1860,6 +1877,14 @@
         .cm-char:focus-visible, .cm-pill:focus-visible, .cm-input:focus-visible { outline: 3px dashed var(--orange); outline-offset: 3px; }
         .cm-char[aria-checked="true"] { background-color: var(--yellow); transform: translateY(-4px) rotate(-2deg); box-shadow: 5px 6px 0 var(--ink); }
         .cm-pills { display: flex; flex-wrap: wrap; gap: .5rem; }
+        .cm-themes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .55rem; }
+        @media (min-width: 520px) { .cm-themes { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+        .cm-theme { display: flex; flex-direction: column; align-items: center; gap: .3rem; padding: .4rem .2rem .45rem; border: 3px solid var(--ink); border-radius: 14px; background: var(--cream); color: var(--ink); cursor: pointer; transition: transform .2s cubic-bezier(.2,.9,.3,1.5), box-shadow .2s, background .2s; }
+        .cm-theme span { display: block; width: 100%; aspect-ratio: 5 / 3; border-radius: 8px; border: 2px solid var(--ink); background: linear-gradient(135deg, var(--a) 0 34%, var(--c) 34% 52%, var(--d) 52% 76%, var(--b) 76%); }
+        .cm-theme small { font-size: 9.5px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; line-height: 1.1; text-align: center; }
+        .cm-theme:hover { transform: translateY(-3px); }
+        .cm-theme:focus-visible { outline: 3px dashed var(--orange); outline-offset: 3px; }
+        .cm-theme[aria-checked="true"] { background: var(--yellow); transform: translateY(-4px) rotate(-1.5deg); box-shadow: 4px 5px 0 var(--ink); }
         .cm-pill {
             min-height: 44px; padding: .4rem .9rem; font: 800 .78rem 'Plus Jakarta Sans', sans-serif; color: var(--ink);
             background: var(--cream); border: 3px solid var(--ink); border-radius: 999px; box-shadow: 2px 3px 0 var(--ink); cursor: pointer;
@@ -2016,17 +2041,19 @@
         .sr-sticker.s2 { animation-name: srWob2 !important; } @keyframes srWob2 { 0%, 100% { transform: rotate(-7deg) translateY(0); } 50% { transform: rotate(-2deg) translateY(5px); } }
         @media (max-width: 519px) { .sr-sticker.s1 { right: 4px; top: -2.2rem; } .sr-sticker.s2 { left: 2px; bottom: 3.2rem; } }
         .sr-chs { display: flex; flex-direction: column; gap: .9rem; }
-        .sr-chs-h { font-size: 10px; font-weight: 800; letter-spacing: .28em; text-transform: uppercase; opacity: .65; margin-bottom: .1rem; }
+        /* section sub-headings sit straight on the page background: full strength + a soft shadow so no palette can wash them out */
+        #journeys .text-center > p.opacity-70, #cards .text-center > p.opacity-70, #supporters .text-center > p.opacity-60 { opacity: 1 !important; text-shadow: 0 2px 0 rgba(0,0,0,.3); }
+        .sr-chs-h { font-size: 10px; font-weight: 800; letter-spacing: .28em; text-transform: uppercase; opacity: .95; text-shadow: 0 1px 0 rgba(0,0,0,.35); margin-bottom: .1rem; }
         .sr-chip { position: relative; display: grid; grid-template-columns: auto auto 1fr auto; align-items: center; gap: .9rem; text-align: left; width: 100%; padding: .85rem 1rem; background: var(--cream); color: var(--ink); border: 4px solid var(--ink); border-radius: 22px; box-shadow: 5px 5px 0 var(--ink); cursor: pointer; font: inherit; transition: transform .22s cubic-bezier(.2,.9,.3,1.6), box-shadow .22s, background .2s; }
         .sr-chip:hover { transform: translate(-3px, -3px) rotate(-1deg); box-shadow: 8px 8px 0 var(--ink); }
         .sr-chip:active { transform: translate(3px, 3px); box-shadow: 2px 2px 0 var(--ink); }
-        .sr-chip .no { font-size: 9px; font-weight: 900; letter-spacing: .18em; opacity: .6; writing-mode: vertical-rl; transform: rotate(180deg); }
+        .sr-chip .no { font-size: 9px; font-weight: 900; letter-spacing: .18em; opacity: .9; writing-mode: vertical-rl; transform: rotate(180deg); }
         .sr-chip .ic { width: 2.9rem; height: 2.9rem; border-radius: 30%; display: grid; place-items: center; font-size: 1.35rem; color: #fff; background: linear-gradient(135deg, var(--a), var(--b)); border: 3px solid var(--ink); }
         .sr-chip .tx b { display: block; font-family: 'Dela Gothic One', sans-serif; font-size: 1.05rem; line-height: 1.1; } .sr-chip .tx span { font-size: .78rem; font-weight: 700; opacity: .75; }
         .sr-chip .ar { font-size: 1.1rem; font-weight: 900; transition: transform .25s; } .sr-chip:hover .ar { transform: translateX(4px); }
         .sr-chip[aria-selected="true"] { background: var(--yellow); transform: translate(-3px, -3px); box-shadow: 8px 8px 0 var(--ink); }
         .sr-chip[aria-selected="true"] .ar { transform: translateX(4px) rotate(90deg); }
-        .sr-chip.is-soon { cursor: default; border-style: dashed; box-shadow: none; background: transparent; opacity: .7; } .sr-chip.is-soon:hover { transform: none; box-shadow: none; }
+        .sr-chip.is-soon { cursor: default; border-style: dashed; box-shadow: none; background: transparent; opacity: .92; } .sr-chip.is-soon:hover { transform: none; box-shadow: none; }
         .sr-chip.is-soon .ic { background: transparent; color: var(--ink); border-style: dashed; }
         .sr-tape { margin: clamp(2.2rem, 5vw, 3.6rem) -1rem 0; overflow: hidden; background: var(--ink); color: var(--cream); border-block: 4px solid var(--ink); transform: rotate(-1.2deg); box-shadow: 0 6px 0 var(--orange); }
         .sr-tape-in { display: flex; width: max-content; padding: .7rem 0; font-family: 'Dela Gothic One', sans-serif; font-size: clamp(.8rem, 2.4vw, 1.05rem); letter-spacing: .12em; text-transform: uppercase; }
@@ -2149,7 +2176,7 @@
         .hero[data-hero="cover"] .cv-in { background: var(--teal); transform: rotate(1.5deg); }
         .hero[data-hero="cover"] .cv-tr { background: var(--pink); transform: rotate(2deg); }
         .cv-lab { display: block; font-weight: 800; font-size: 10px; letter-spacing: .22em; text-transform: uppercase; opacity: .8; margin-bottom: .3rem; }
-        .cv-story .cv-lab { color: var(--orange); opacity: 1; }
+        .cv-story .cv-lab { display: inline-block; background: var(--orange); color: var(--ink); opacity: 1; padding: .22rem .6rem; border-radius: 999px; border: 2px solid var(--ink); }
         .cv-h { display: block; font-family: 'Dela Gothic One', 'Arial Black', sans-serif; font-weight: 400; font-size: clamp(1.05rem, 1.9vw, 1.5rem); line-height: 1.15; }
         .cv-t { display: block; font-weight: 800; font-size: clamp(.8rem, 1.3vw, 1rem); line-height: 1.35; }
         .cv-nrm { display: inline; } .cv-bd { display: none; }
@@ -2167,6 +2194,8 @@
         .cv-burst polygon { fill: var(--red); stroke: var(--ink); stroke-width: 3; }
         .cv-burst > span { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; font-family: 'Dela Gothic One', 'Arial Black', sans-serif; color: var(--cream); font-size: clamp(1.15rem, 3.4vw, 1.9rem); line-height: 1; }
         .cv-burst > span small { font-size: .46em; letter-spacing: .1em; }
+        /* sticker text: cream fill + ink outline reads on ANY burst colour, so no palette can hide "100% CUTE" */
+        .cv-burst > span { -webkit-text-stroke: .2em var(--ink); paint-order: stroke fill; text-shadow: none; }
         .cv-burst .cv-bd { display: none; } html.bday-mode .cv-burst .cv-nrm { display: none; } html.bday-mode .cv-burst .cv-bd { display: flex; }
         html.bday-mode .cv-burst polygon { fill: var(--pink); }
         /* the tagline rides under the masthead */
@@ -2215,7 +2244,7 @@
             html[data-style="garden"] .hero[data-hero="cover"] .cv-top { font-family: var(--mono); font-weight: 500; font-size: 10px; letter-spacing: .3em; color: var(--ink); border-bottom: 1px solid var(--hair); padding-bottom: .6rem; }
             html[data-style="garden"] .hero[data-hero="cover"] .cv-card { background: color-mix(in srgb, var(--purple-d) 78%, transparent); color: var(--ink); border: 1px solid var(--hair2); border-radius: 16px; box-shadow: none; transform: none; }
             html[data-style="garden"] .hero[data-hero="cover"] .cv-in, html[data-style="garden"] .hero[data-hero="cover"] .cv-tr { background: color-mix(in srgb, var(--purple-d) 78%, transparent); }
-            html[data-style="garden"] .cv-lab { font-family: var(--mono); font-weight: 500; letter-spacing: .26em; color: var(--lamp); opacity: 1; }
+            html[data-style="garden"] .cv-lab { font-family: var(--mono); font-weight: 500; letter-spacing: .26em; color: var(--lamp); opacity: 1; background: none; border: 0; padding: 0; border-radius: 0; }
             html[data-style="garden"] .cv-h { font-family: var(--serif); font-style: italic; font-weight: 400; font-size: clamp(1.15rem, 2vw, 1.6rem); }
             html[data-style="garden"] .cv-t, html[data-style="garden"] .cv-bar span { font-family: var(--mono); font-weight: 500; }
             html[data-style="garden"] .cv-bar i { background-color: transparent; border: 1px solid var(--hair2); background-image: repeating-linear-gradient(90deg, var(--ink) 0 2px, transparent 2px 5px, var(--ink) 5px 6px, transparent 6px 10px); }
@@ -2318,7 +2347,7 @@
         .gz-burst b { display: block; font: inherit; font-size: 2.1em; line-height: .9; color: #fff; }
         @keyframes gzWob { 50% { transform: rotate(6deg) scale(1.06); } }
         .gz-burst:hover { animation-play-state: paused; transform: rotate(0) scale(1.1); } .gz-burst:focus-visible { outline: 4px solid #fff; outline-offset: 4px; }
-        .gz-stamp { position: absolute; left: -4%; bottom: 22%; z-index: 6; border: 4px solid #d6362b; color: #d6362b; background: rgba(239,227,200,.55); padding: .25rem .7rem; font: 400 clamp(12px, 4cqw, 30px) 'Abril Fatface', 'Dela Gothic One', serif; letter-spacing: .06em; transform: rotate(-9deg); pointer-events: none; }
+        .gz-stamp { position: absolute; left: -4%; bottom: 22%; z-index: 6; border: 4px solid #b02a1f; color: #b02a1f; background: rgba(239,227,200,.55); padding: .25rem .7rem; font: 400 clamp(12px, 4cqw, 30px) 'Abril Fatface', 'Dela Gothic One', serif; letter-spacing: .06em; transform: rotate(-9deg); pointer-events: none; }
         .gz-lines { position: relative; z-index: 4; display: grid; gap: 1.1rem; padding: 1.4rem 1.1rem 0; }
         .gz-cl small { display: inline-block; margin-bottom: .4rem; padding: 2px 8px; background: #1d1a16; color: #e3a52b; font: 400 11px 'Special Elite', 'Courier New', monospace; letter-spacing: .2em; }
         .gz-cl b { display: block; font: 900 clamp(1.5rem, 7vw, 2.2rem)/1 'Playfair Display', Georgia, serif; }
@@ -2394,12 +2423,12 @@
         .cx-stats li { display: grid; grid-template-columns: 5.2rem 1fr 2.7rem; gap: .7rem; align-items: center; font-weight: 800; font-size: .85rem; }
         .cx-sl { font-size: 10px; letter-spacing: .2em; text-transform: uppercase; } .cx-stats b { font-family: 'Dela Gothic One', 'Arial Black', sans-serif; font-weight: 400; text-align: right; }
         .cx-bar { display: block; height: 16px; border: 3px solid var(--ink); border-radius: 999px; background: var(--pink-l); overflow: hidden; }
-        .cx-bar i { display: block; position: relative; overflow: hidden; height: 100%; width: calc(var(--v) / 120 * 100%); border-radius: 999px; background: repeating-linear-gradient(135deg, var(--orange) 0 8px, var(--yellow) 8px 16px); transition: width 1.3s cubic-bezier(.2,.9,.3,1.1); }
+        .cx-bar i { display: block; position: relative; overflow: hidden; height: 100%; width: calc(var(--v) / 100 * 100%); border-radius: 999px; background: repeating-linear-gradient(135deg, var(--orange) 0 8px, var(--yellow) 8px 16px); transition: width 1.3s cubic-bezier(.2,.9,.3,1.1); }
         .cx-stats li:nth-child(2) .cx-bar i { transition-delay: .12s; } .cx-stats li:nth-child(3) .cx-bar i { transition-delay: .24s; } .cx-stats li:nth-child(4) .cx-bar i { transition-delay: .36s; }
         .aos-init:not(.aos-animate) .cx-bar i { width: 0; }
         /* 💯 stat bars: the track runs 0–120, the dashed tick is the 100 mark, and anything past it "breaks" the bar in pink */
         .cx-bar { position: relative; }
-        .cx-bar::after { content: ""; position: absolute; top: -2px; bottom: -2px; left: calc(100 / 120 * 100%); border-left: 2px dashed var(--ink); opacity: .55; pointer-events: none; }
+        .cx-bar::after { content: ""; position: absolute; top: -2px; bottom: -2px; left: 100%; border-left: 0; opacity: 0; pointer-events: none; }
         .cx-bar i::after { content: ""; position: absolute; top: 0; bottom: 0; right: 0; left: calc(100 / var(--v) * 100%); background: repeating-linear-gradient(135deg, var(--teal) 0 8px, #fff 8px 16px); }
         .cx-stats b { min-width: 2.2rem; }
         html[data-style="garden"] .cx-bar::after { border-left: 1px dashed var(--ink); }
@@ -2481,7 +2510,7 @@
         .sr-chs-h, .sr-chip .no, .bday-lab, .g-tip, .g-cur, .cm-count, .th-style small, .cx-kicker, .cx-seen, .cx-sl { opacity: .92 !important; }
         .cx-seen { font-weight: 900; }
         .sf-stamp { color: #b02a1f; border-color: #b02a1f; }
-        html[data-style="garden"] .sf-stamp { color: var(--lamp); border-color: var(--lamp); }
+        html[data-style="garden"] .sf-stamp { color: #9a2a1d; border-color: #9a2a1d; }  /* the travel card stays a pale paper in Garden, so the stamp is a dark ink red on every palette */
         #garden[data-gstyle="noir"] .g-mo-desc, #garden[data-gstyle="noir"] .g-tip, #garden[data-gstyle="noir"] .g-hint { color: #aab6d6; }
 
         /* =========================================================
@@ -2500,6 +2529,36 @@
         @media (min-width: 900px) and (min-height: 700px) { .gallery-lightbox .gallery-lightbox-card { width: min(100%, 860px); } }
         html[data-style="garden"] .gallery-lightbox .lb-imgwrap { background: #05060f; border-bottom: 1px solid var(--hair2); border-radius: 10px 10px 0 0; }
         html[data-style="garden"] .gallery-lightbox .gallery-lightbox-card > .game-close { background: color-mix(in srgb, var(--cream) 88%, transparent); }
+
+        /* =========================================================
+           🖼️ LIGHTBOX v3 — the card hugs the photo's REAL proportions (no black bars, no cropping) and always fits the screen
+           (phone, tablet, desktop, portrait or landscape) without any scrolling. Same rules for Best Moments + the Safari photo viewer.
+           ========================================================= */
+        .gallery-lightbox { overflow: hidden; align-items: center; justify-content: center; }
+        .gallery-lightbox .gallery-lightbox-card { width: fit-content; min-width: min(100%, 300px); max-width: min(100%, 980px); max-height: calc(100vh - 1.4rem); max-height: calc(100dvh - 1.4rem); overflow: visible; }
+        .gallery-lightbox .lb-imgwrap { flex: 0 1 auto; height: auto; min-height: 160px; display: block; line-height: 0; background: var(--ink); width: 100%; }
+        .gallery-lightbox .lb-imgwrap img {
+            display: block; width: auto; height: auto; max-width: 100%; margin: 0 auto;
+            max-height: calc(100vh - 9.5rem); max-height: calc(100dvh - 9.5rem);
+            object-fit: contain;
+        }
+        .gallery-lightbox .cap { width: 0; min-width: 100%; }
+        @media (max-height: 560px) { .gallery-lightbox .lb-imgwrap img { max-height: calc(100vh - 5.6rem); max-height: calc(100dvh - 5.6rem); } }
+        @media (max-width: 480px) { .gallery-lightbox .lb-nav { width: 40px; height: 40px; margin-top: -20px; } }
+        /* cards that sit side by side keep their OWN height: opening "more" in one never stretches its neighbour */
+        #about, section[aria-label="Traits and kind words"] { align-items: start; }
+        /* character spotlight: the picture + bubble always fit the screen, wherever it is opened */
+        .char-spotlight { overflow: hidden; }
+        .char-spotlight-card { max-height: calc(100dvh - 3rem); gap: clamp(.6rem, 2.4dvh, 1.3rem); }
+        .char-spotlight-img { width: auto; height: min(46dvh, 420px); max-width: 100%; aspect-ratio: 3 / 4; flex: 0 1 auto; }
+        .char-spotlight-bubble { max-width: min(320px, 100%); }
+        @media (max-height: 520px) and (orientation: landscape) {
+            .char-spotlight-card { flex-direction: row; max-width: 640px; align-items: center; gap: 1.2rem; }
+            .char-spotlight-img { height: min(62dvh, 300px); flex: none; }
+            .char-spotlight-bubble { flex: 1 1 0; padding: .7rem 1rem; }
+            .char-spotlight-bubble::before, .char-spotlight-bubble::after { display: none; }
+            .char-spotlight-hint { display: none; }
+        }
 
         /* =========================================================
            🃏 MATTY VIBES v2 — photo cards: tape, a different photo shape on every card, emoji sticker, playful tilt
@@ -3280,12 +3339,10 @@
     <!-- mobile score chip (the nav one is hidden on small screens) -->
     <div x-show="gameActive" x-cloak class="score-chip score-chip-float" style="z-index: 10001;" aria-live="polite">SECRETS: <span x-text="score"></span>/3</div>
 
-    <!-- ✏️ Discover-Truth helper bar: radar arrow + heat label (touch screens) and the Hint button (all screens, appears after ~20 s without a find) -->
-    <div x-show="gameActive && !showWinModal && (isTouch || hintReady)" x-cloak class="radar-hud">
-        <template x-if="isTouch">
-            <span class="radar-arrow" aria-hidden="true" :style="`transform: rotate(${heat.angle}deg)`">➤</span>
-        </template>
-        <span x-show="isTouch" class="radar-heat" :class="'h-' + heat.level" aria-live="off" x-text="heat.label"></span>
+    <!-- ✏️ Discover-Truth helper bar: radar arrow + HOT/COLD label (now on ALL screens: phone, tablet, desktop) and the Hint button (all screens, appears after ~20 s without a find) -->
+    <div x-show="gameActive && !showWinModal" x-cloak class="radar-hud">
+        <span class="radar-arrow" aria-hidden="true" :style="`transform: rotate(${heat.angle}deg)`">➤</span>
+        <span class="radar-heat" :class="'h-' + heat.level" aria-live="off" x-text="heat.label"></span>
         <button type="button" x-show="hintReady" class="radar-hint" @click="useHint()">Hint 💡</button>
     </div>
 
@@ -3447,7 +3504,6 @@
                     <span class="poster-lab">Welcome</span>
                     <h2 id="poster-title" class="poster-h">Welcome to Matty’s world</h2>
                     <p class="poster-p">Glad you stopped by! Scroll down to meet Matty, see where he’s been, hang out with the crowd and play a few games. Make yourself at home.</p>
-                    <a class="poster-btn" href="images/cover/matty-poster.webp" target="_blank" rel="noopener">See the poster <span aria-hidden="true">↗</span></a>
                 </figcaption>
             </figure>
         </section>
@@ -3467,11 +3523,11 @@
                         </div>
                         <p class="card-p">Mateo — better known as Matty — is the kind of person you notice without him trying. Calm presence, real impact. He doesn’t need to be loud to be heard; people listen because he’s genuine.</p>
                         <!-- ✏️ the stats are for fun: change the label or the number (--v is 0–100) -->
-                        <ul class="cx-stats" aria-label="Character stats, just for fun (some even break the 100 mark)">
-                            <li style="--v:110"><span class="cx-sl">Humor</span><span class="cx-bar"><i></i></span><b>110</b></li>
+                        <ul class="cx-stats" aria-label="Character stats, just for fun (all maxed out at 100)">
+                            <li style="--v:100"><span class="cx-sl">Humor</span><span class="cx-bar"><i></i></span><b>100</b></li>
                             <li style="--v:100"><span class="cx-sl">Calm</span><span class="cx-bar"><i></i></span><b>100</b></li>
-                            <li style="--v:120"><span class="cx-sl">Heart</span><span class="cx-bar"><i></i></span><b>120</b></li>
-                            <li style="--v:105"><span class="cx-sl">Charisma</span><span class="cx-bar"><i></i></span><b>105</b></li>
+                            <li style="--v:100"><span class="cx-sl">Heart</span><span class="cx-bar"><i></i></span><b>100</b></li>
+                            <li style="--v:100"><span class="cx-sl">Charisma</span><span class="cx-bar"><i></i></span><b>100</b></li>
                         </ul>
                         <p class="cx-chips" aria-hidden="true"><span>Calm presence</span><span>Real impact</span><span>Genuine</span></p>
                     </div>
@@ -4094,6 +4150,14 @@
                                 </template>
                             </div>
                         </div>
+                        <div>
+                            <span class="cm-label" id="cm-theme-label">3 · Pick the colours</span>
+                            <div class="cm-themes" role="radiogroup" aria-labelledby="cm-theme-label">
+                                <template x-for="th in themes" :key="th.id">
+                                    <button type="button" role="radio" class="cm-theme" :aria-checked="String(theme === th.id)" :aria-label="th.label" :title="th.label" :style="`--a:${th.w1};--b:${th.w2};--c:${th.bar};--d:${th.circ}`" @click="theme = th.id"><span aria-hidden="true"></span><small x-text="th.label"></small></button>
+                                </template>
+                            </div>
+                        </div>
                         <div class="cm-two">
                             <div>
                                 <label class="cm-label" for="cm-to">To (optional)</label>
@@ -4689,8 +4753,28 @@
         // 🎂 BIRTHDAY THEME — on the birthday (the visitor's local date) the whole site switches to a party theme.
         // To PREVIEW it any day, open the site with  ?birthday=1  at the end of the address (e.g. index.html?birthday=1).
         const BDAY_PREVIEW = /[?&]birthday=1\b/.test(location.search);
-        function isBirthdayToday() { const n = new Date(); return n.getMonth() + 1 === BIRTHDAY.month && n.getDate() === BIRTHDAY.day; }
-        function birthdayMode() { return BDAY_PREVIEW || isBirthdayToday(); }
+        function isBirthdayToday() { // Qatar date (not the visitor's own timezone)
+            try { let m = 0, d = 0; new Intl.DateTimeFormat('en-US', { timeZone: (window.BDAY_PAGE && BDAY_PAGE.tz) || 'Asia/Qatar', month: 'numeric', day: 'numeric' }).formatToParts(new Date()).forEach(x => { if (x.type === 'month') m = +x.value; if (x.type === 'day') d = +x.value; }); return m === BIRTHDAY.month && d === BIRTHDAY.day; }
+            catch (e) { const n = new Date(); return n.getMonth() + 1 === BIRTHDAY.month && n.getDate() === BIRTHDAY.day; } }
+        /* 🎂 SECRET BIRTHDAY STYLE — typing BDAY_UNLOCK.code on the TV tuner adds the "Birthday style" to the 🎨 theme button for BDAY_UNLOCK.days days
+           (a one-time window announces it). once:true = the code works only one time per visitor/device; false = it can be unlocked again after it expires.
+           ✏️ FUTURE: code 2001 will be a theme INSIDE this style that opens the separate birthday page (see the note in TV_SECRETS). */
+        const BDAY_UNLOCK = { code: '2020', days: 5, once: true };
+        const BDAY_KEY = { at: 'matty-bday-unlock-at', on: 'matty-bday-style-on' };
+        function bdayLs(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} return null; }
+        function bdayLeft() { const t = +bdayLs(BDAY_KEY.at); return t ? Math.max(0, t + BDAY_UNLOCK.days * 864e5 - Date.now()) : 0; }
+        function bdayStyleOn() { return bdayLeft() > 0 && bdayLs(BDAY_KEY.on) === '1'; }
+        function birthdayMode() { return BDAY_PREVIEW || isBirthdayToday() || bdayStyleOn(); }
+        window.MattyBdayStyle = {
+            cfg: BDAY_UNLOCK, left: bdayLeft, on: bdayStyleOn,
+            unlock: function () { // → { fresh } first time · { expired } once the days are over · { left } already unlocked
+                const l = bdayLeft(); if (l > 0) return { fresh: false, left: l };
+                if (BDAY_UNLOCK.once && bdayLs(BDAY_KEY.at)) return { fresh: false, expired: true };
+                bdayLs(BDAY_KEY.at, String(Date.now())); if (window.MattyBdayStyle.refresh) window.MattyBdayStyle.refresh(); return { fresh: true, left: bdayLeft() };
+            },
+            set: function (on) { bdayLs(BDAY_KEY.on, on ? '1' : null); },
+            reset: function () { bdayLs(BDAY_KEY.at, null); bdayLs(BDAY_KEY.on, null); bdayLs('matty-bday-unlock-seen', null); if (window.MattyBdayStyle.refresh) window.MattyBdayStyle.refresh(); }
+        };
         function birthdayCountdown() {
             return {
                 d: 0, h: 0, m: 0, s: 0, isToday: false, label: '', sub: '', bursted: false,
@@ -4710,7 +4794,7 @@
                     const now = new Date(), y = now.getFullYear();
                     let target = new Date(y, BIRTHDAY.month - 1, BIRTHDAY.day, 0, 0, 0);
                     const dayEnd = new Date(y, BIRTHDAY.month - 1, BIRTHDAY.day + 1, 0, 0, 0);
-                    if (birthdayMode() || (now >= target && now < dayEnd)) {
+                    if (BDAY_PREVIEW || (now >= target && now < dayEnd)) {
                         this.isToday = true;
                         this.label = target.toLocaleDateString('en-US', { month: 'long', day: 'numeric' }) + ' · Today!';
                         this.sub = "It's the big day — send some love!";
@@ -4895,23 +4979,62 @@
                 }
             }
         }
+        /* ✏️ CARD COLOURS: each theme recolours the whole card (wall, tiles, title bar, circle, title shadow, confetti).
+           w1/w2 = checkerboard wall · t1/t2 = tiles inside the card · bar = title bar · circ = circle behind the character · layers = the 5 stacked-shadow colours of the title (last = outline) */
+        const CARD_THEMES = [
+            { id: 'purple',  label: 'Purple pop',  w1: '#7a6df0', w2: '#5a4bd6', t1: '#f9c6dc', t2: '#ffe8f1', bar: '#ff7a2f', circ: '#f9c6dc', ray: '#ffffff', layers: ['#ffa53a', '#ff7a2f', '#ee4b3b', '#26b5a9', '#16112e'], conf: ['#ff7a2f', '#ffc61a', '#ee4b3b', '#26b5a9', '#fff6e6', '#7a6df0'] },
+            { id: 'sunset',  label: 'Sunset',      w1: '#ff8a5c', w2: '#f06a4a', t1: '#ffe3a6', t2: '#fff3d1', bar: '#7a2e8a', circ: '#ffd23f', ray: '#fff6e6', layers: ['#ffd23f', '#ff9a3c', '#ee4b3b', '#b4326e', '#16112e'], conf: ['#ffd23f', '#fff6e6', '#7a2e8a', '#26b5a9', '#ee4b3b', '#ff9a3c'] },
+            { id: 'mint',    label: 'Fresh mint',  w1: '#35c4a8', w2: '#1fa68d', t1: '#d5f7ea', t2: '#effcf7', bar: '#ffc61a', circ: '#bff0df', ray: '#ffffff', layers: ['#ffd23f', '#43b9ea', '#26b5a9', '#6b5ce7', '#16112e'], conf: ['#ffc61a', '#fff6e6', '#6b5ce7', '#ff7a2f', '#43b9ea', '#f9c6dc'] },
+            { id: 'ocean',   label: 'Ocean',       w1: '#43b9ea', w2: '#2f98cf', t1: '#d6efff', t2: '#eef9ff', bar: '#6b5ce7', circ: '#b8e4fb', ray: '#ffffff', layers: ['#ffd23f', '#ff7a2f', '#ee4b3b', '#6b5ce7', '#16112e'], conf: ['#ffc61a', '#fff6e6', '#ee4b3b', '#6b5ce7', '#26b5a9', '#ff7a2f'] },
+            { id: 'bubble',  label: 'Bubblegum',   w1: '#ff8fc2', w2: '#f26aa6', t1: '#ffe0ee', t2: '#fff2f8', bar: '#26b5a9', circ: '#ffe3f0', ray: '#ffffff', layers: ['#ffc61a', '#ff7a2f', '#ee4b3b', '#7a6df0', '#16112e'], conf: ['#ffc61a', '#fff6e6', '#26b5a9', '#7a6df0', '#ee4b3b', '#43b9ea'] },
+            { id: 'night',   label: 'Midnight',    w1: '#2f2866', w2: '#201a4a', t1: '#3b3374', t2: '#463e86', bar: '#ee4b3b', circ: '#6b5ce7', ray: '#b9b0ff', layers: ['#ffd23f', '#ff7a2f', '#ee4b3b', '#43b9ea', '#16112e'], conf: ['#ffc61a', '#fff6e6', '#43b9ea', '#ee4b3b', '#f9c6dc', '#26b5a9'] }
+        ];
+        // ✏️ ALWAYS FITS: finds the real (non-transparent) edges of a character picture, so a cut-out with empty margins is not drawn tiny or off-centre
+        const _cardBox = new WeakMap();
+        function cardBounds(img) {
+            if (_cardBox.has(img)) return _cardBox.get(img);
+            let b = { x: 0, y: 0, w: img.width, h: img.height };
+            try {
+                const k = Math.min(1, 280 / Math.max(img.width, img.height)), cw = Math.max(1, Math.round(img.width * k)), ch = Math.max(1, Math.round(img.height * k));
+                const c = document.createElement('canvas'); c.width = cw; c.height = ch;
+                const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(img, 0, 0, cw, ch);
+                const d = x.getImageData(0, 0, cw, ch).data; let x0 = cw, y0 = ch, x1 = -1, y1 = -1;
+                for (let yy = 0; yy < ch; yy++) for (let xx = 0; xx < cw; xx++) if (d[(yy * cw + xx) * 4 + 3] > 24) { if (xx < x0) x0 = xx; if (xx > x1) x1 = xx; if (yy < y0) y0 = yy; if (yy > y1) y1 = yy; }
+                if (x1 > x0 && y1 > y0) { const px = 2 / k; b = { x: Math.max(0, x0 / k - px), y: Math.max(0, y0 / k - px), w: Math.min(img.width, (x1 - x0 + 1) / k + 2 * px), h: Math.min(img.height, (y1 - y0 + 1) / k + 2 * px) }; b.w = Math.min(b.w, img.width - b.x); b.h = Math.min(b.h, img.height - b.y); }
+            } catch (e) { /* tainted / unreadable: use the whole picture */ }
+            _cardBox.set(img, b); return b;
+        }
         async function drawCard(cv, st) {
             const ctx = cv.getContext('2d'), W = 1080, H = 1350;
-            const INK = '#16112e', CREAM = '#fff6e6', PINK = '#f9c6dc', PINKL = '#ffe8f1';
+            const T = CARD_THEMES.find((x) => x.id === st.theme) || CARD_THEMES[0];
+            const INK = '#16112e', CREAM = '#fff6e6';
             const DISPLAY = '"Dela Gothic One","Arial Black",Impact,sans-serif', BODY = '"Plus Jakarta Sans",Arial,sans-serif';
             const img = await cardImg(CHAR_DATA[st.character].img);
             const occ = st.occ, idx = Math.max(0, CARD_OCCASIONS.findIndex((o) => o.id === occ.id)); // (id lookup: occ may be a reactive proxy, so indexOf(occ) would miss)
             ctx.clearRect(0, 0, W, H); ctx.lineJoin = 'round';
 
-            // purple checkerboard wall
-            for (let r = 0; r * 84 < H; r++) for (let c = 0; c * 84 < W; c++) { ctx.fillStyle = (r + c) % 2 ? '#7a6df0' : '#5a4bd6'; ctx.fillRect(c * 84, r * 84, 84, 84); }
+            // headline metrics first, so the character zone can be worked out before anything is drawn
+            const lines = occ.head; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+            ctx.font = '400 100px ' + DISPLAY;
+            const widest = Math.max(...lines.map((l) => ctx.measureText(l).width));
+            const size = Math.max(34, Math.min(lines.length > 1 ? 108 : 125, 100 * 880 / widest)); // 2-line titles are a bit smaller so their stacked shadows never touch
+            const step = size * 0.07, titleBottom = 150 + size * 0.84 + (lines.length - 1) * size * 1.14 + step * 5 + 14;
+            const bubbleTop = 1022, zoneTop = titleBottom + 16, zoneBot = bubbleTop - 54, zoneH = Math.max(300, zoneBot - zoneTop), zoneCy = zoneTop + zoneH / 2;
+            const circR = Math.min(316, zoneH / 2 + 24);
+
+            // wall
+            for (let r = 0; r * 84 < H; r++) for (let c = 0; c * 84 < W; c++) { ctx.fillStyle = (r + c) % 2 ? T.w1 : T.w2; ctx.fillRect(c * 84, r * 84, 84, 84); }
 
             // browser-window frame
             const wx = 50, wy = 50, ww = 980, wh = 1250;
             ctx.fillStyle = INK; cardRR(ctx, wx + 16, wy + 18, ww, wh, 40); ctx.fill();
             ctx.save(); cardRR(ctx, wx, wy, ww, wh, 40); ctx.clip();
-            for (let r = 0; r * 90 < wh + 90; r++) for (let c = 0; c * 90 < ww + 90; c++) { ctx.fillStyle = (r + c) % 2 ? PINK : PINKL; ctx.fillRect(wx + c * 90, wy + r * 90, 90, 90); }
-            ctx.fillStyle = '#ff7a2f'; ctx.fillRect(wx, wy, ww, 78);
+            for (let r = 0; r * 90 < wh + 90; r++) for (let c = 0; c * 90 < ww + 90; c++) { ctx.fillStyle = (r + c) % 2 ? T.t1 : T.t2; ctx.fillRect(wx + c * 90, wy + r * 90, 90, 90); }
+            // sunburst behind the character
+            ctx.save(); ctx.translate(540, zoneCy); ctx.fillStyle = T.ray; ctx.globalAlpha = .2;
+            for (let k = 0; k < 20; k++) { const a0 = k * Math.PI / 10, a1 = a0 + Math.PI / 20; ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, 1100, a0, a1); ctx.closePath(); ctx.fill(); }
+            ctx.restore();
+            ctx.fillStyle = T.bar; ctx.fillRect(wx, wy, ww, 78);
             ctx.fillStyle = INK; ctx.fillRect(wx, wy + 78, ww, 8);
             ctx.restore();
             cardRR(ctx, wx, wy, ww, wh, 40); ctx.lineWidth = 12; ctx.strokeStyle = INK; ctx.stroke();
@@ -4923,7 +5046,7 @@
 
             // confetti scattered on the card (same layout every time for the same occasion)
             let seed = 7 + idx * 13; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
-            const pal = ['#ff7a2f', '#ffc61a', '#ee4b3b', '#26b5a9', '#fff6e6', '#7a6df0'];
+            const pal = T.conf;
             for (let i = 0; i < 34; i++) {
                 const x = 90 + rnd() * 900, y = 150 + rnd() * 850, s = 12 + rnd() * 16;
                 ctx.save(); ctx.translate(x, y); ctx.rotate(rnd() * 6);
@@ -4932,41 +5055,39 @@
                 ctx.restore();
             }
 
-            // big circle behind the character
-            ctx.beginPath(); ctx.arc(540, 700, 300, 0, 7); ctx.fillStyle = PINK; ctx.fill();
-            ctx.lineWidth = 10; ctx.strokeStyle = 'rgba(255,255,255,.75)'; ctx.stroke();
+            // big circle behind the character: solid disc + white ring + dashed outer ring
+            ctx.beginPath(); ctx.arc(540, zoneCy, circR, 0, 7); ctx.fillStyle = T.circ; ctx.fill();
+            ctx.lineWidth = 10; ctx.strokeStyle = 'rgba(255,255,255,.8)'; ctx.stroke();
+            ctx.beginPath(); ctx.arc(540, zoneCy, circR + 26, 0, 7); ctx.setLineDash([4, 26]); ctx.lineCap = 'round'; ctx.lineWidth = 9; ctx.strokeStyle = INK; ctx.stroke(); ctx.setLineDash([]); ctx.lineCap = 'butt';
 
             // stacked-shadow headline (same look as the site's titles)
-            const lines = occ.head; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
-            ctx.font = '400 100px ' + DISPLAY;
-            const widest = Math.max(...lines.map((l) => ctx.measureText(l).width));
-            const size = Math.max(34, Math.min(lines.length > 1 ? 108 : 125, 100 * 880 / widest)); // 2-line titles are a bit smaller so their stacked shadows never touch
+            ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
             ctx.font = '400 ' + size + 'px ' + DISPLAY;
-            const layers = ['#ffa53a', '#ff7a2f', '#ee4b3b', '#26b5a9', INK], step = size * 0.07;
+            const layers = T.layers;
             lines.forEach((l, i) => {
                 const y = 150 + size * 0.84 + i * size * 1.14;
                 for (let k = layers.length; k >= 1; k--) { ctx.lineWidth = size * 0.1; ctx.strokeStyle = INK; ctx.strokeText(l, 540, y + step * k); ctx.fillStyle = layers[k - 1]; ctx.fillText(l, 540, y + step * k); }
                 ctx.lineWidth = size * 0.12; ctx.strokeStyle = INK; ctx.strokeText(l, 540, y); ctx.fillStyle = CREAM; ctx.fillText(l, 540, y);
             });
 
-            // the character
+            // the character: its real edges are measured, then it is scaled to fill the zone between the title and the bubble and centred on the circle
             if (img) {
-                const s = Math.min(560 / img.width, 600 / img.height), dw = img.width * s, dh = img.height * s;
-                ctx.save(); ctx.translate(540, 700); ctx.rotate(-3 * Math.PI / 180);
+                const bb = cardBounds(img), maxW = 820, maxH = Math.min(zoneH + 8, 680), s = Math.min(maxW / bb.w, maxH / bb.h), dw = bb.w * s, dh = bb.h * s;
+                ctx.save(); ctx.translate(540, zoneCy); ctx.rotate(-3 * Math.PI / 180);
                 ctx.shadowColor = 'rgba(22,17,46,.35)'; ctx.shadowBlur = 26; ctx.shadowOffsetY = 16;
-                ctx.drawImage(img, -dw / 2, -dh / 2, dw, dh); ctx.restore();
+                ctx.drawImage(img, bb.x, bb.y, bb.w, bb.h, -dw / 2, -dh / 2, dw, dh); ctx.restore();
             }
 
             // sparkles
             const star = new Path2D('M50 2 C54 32 68 46 98 50 C68 54 54 68 50 98 C46 68 32 54 2 50 C32 46 46 32 50 2Z');
-            [[130, 470, 74], [950, 430, 60], [120, 880, 56], [955, 905, 78]].forEach(([x, y, s]) => {
+            [[130, zoneCy - 230, 74], [950, zoneCy - 270, 60], [120, zoneCy + 180, 56], [955, zoneCy + 205, 78]].forEach(([x, y, s]) => {
                 ctx.save(); ctx.translate(x - s / 2, y - s / 2); ctx.scale(s / 100, s / 100);
                 ctx.fillStyle = '#ffc61a'; ctx.strokeStyle = INK; ctx.lineWidth = 6; ctx.fill(star); ctx.stroke(star); ctx.restore();
             });
 
             // speech bubble with the message
             ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
-            const text = st.msg || occ.line, fit = cardFitText(ctx, text, BODY, 780, 190), tl = fit.lines, bh = fit.bh, by = 1022;
+            const text = st.msg || occ.line, fit = cardFitText(ctx, text, BODY, 780, 190), tl = fit.lines, bh = fit.bh, by = bubbleTop;
             ctx.font = '800 ' + fit.size + 'px ' + BODY;
             ctx.fillStyle = INK; cardRR(ctx, 110 + 10, by + 12, 860, bh, 34); ctx.fill();
             ctx.fillStyle = CREAM; ctx.strokeStyle = INK; ctx.lineWidth = 8; cardRR(ctx, 110, by, 860, bh, 34); ctx.fill(); ctx.stroke();
@@ -4996,7 +5117,7 @@
             return {
                 chars: Object.keys(CHAR_DATA).map((k) => ({ key: k, img: CHAR_DATA[k].img, label: CARD_CHAR_LABELS[k] || k })),
                 occasions: CARD_OCCASIONS,
-                character: 'lean', occasion: 'birthday', to: '', from: '', msg: '', title: '', status: '',
+                character: 'lean', occasion: 'birthday', theme: 'purple', themes: CARD_THEMES, to: '', from: '', msg: '', title: '', status: '',
                 _tok: 0, _raf: null,
                 get canShare() { return !!(navigator.share && navigator.canShare); },
                 get occ() {
@@ -5033,7 +5154,7 @@
                 },
                 init() {
                     this.discoverChars();
-                    ['character', 'occasion', 'to', 'from', 'msg', 'title'].forEach((k) => this.$watch(k, () => this.schedule()));
+                    ['character', 'occasion', 'theme', 'to', 'from', 'msg', 'title'].forEach((k) => this.$watch(k, () => this.schedule()));
                     this.schedule();
                     if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => this.schedule());
                 },
@@ -5048,14 +5169,14 @@
                         ]);
                     } catch (e) { /* fall back to the system fonts */ }
                     if (tok !== this._tok) return;
-                    await drawCard(this.$refs.cv, { character: this.character, occ: this.occ, to: this.to.trim().replace(/\s+/g, ' '), from: this.from.trim().replace(/\s+/g, ' '), msg: this.msg.trim().replace(/\s+/g, ' ') });
+                    await drawCard(this.$refs.cv, { character: this.character, theme: this.theme, occ: this.occ, to: this.to.trim().replace(/\s+/g, ' '), from: this.from.trim().replace(/\s+/g, ' '), msg: this.msg.trim().replace(/\s+/g, ' ') });
                 },
                 blob() { return new Promise((res, rej) => { try { this.$refs.cv.toBlob((b) => (b ? res(b) : rej(new Error('empty'))), 'image/png'); } catch (e) { rej(e); } }); },
                 async download() {
                     try {
                         await this.render();
                         const b = await this.blob(), a = document.createElement('a');
-                        a.href = URL.createObjectURL(b); a.download = 'matty-card-' + this.occasion + '.png';
+                        a.href = URL.createObjectURL(b); a.download = 'matty-card-' + this.occasion + '-' + this.theme + '.png';
                         document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
                         this.status = 'Saved! Check your downloads 💜';
                         cf({ particleCount: 70, spread: 80, origin: { y: 0.75 } });
@@ -5133,6 +5254,20 @@
         };
         const TV_TUNER = { enabled: true, holdMs: 650, maxDigits: 8, maxFails: 5, lockSec: 8, showCount: true, hint: '' };
         const TV_SECRETS = [
+            // 🎂 SECRET #1: code 2020 → unlocks the Birthday style in the 🎨 theme button for 5 days (+ one-time announcement window). Settings: BDAY_UNLOCK.
+            { id: 'bday-style', code: BDAY_UNLOCK.code, type: 'js', title: 'New style', confetti: false, run: function (ctx) {
+                const r = window.MattyBdayStyle.unlock(), b = ctx.box;
+                b.style.cssText = 'display:grid;place-items:center;text-align:center;padding:14px;color:#fff;font:800 clamp(12px,3.4vw,16px)/1.45 Inter,system-ui,sans-serif';
+                if (r.fresh) { b.innerHTML = '<div><div style="font-size:44px">🎂</div>New style unlocked!</div>'; setTimeout(function () { ctx.close(); if (window.MattyBdayStyle.announce) window.MattyBdayStyle.announce(); }, 1100); }
+                else if (r.expired) b.innerHTML = '<div><div style="font-size:40px">🎈</div>This signal has faded away.<br>It only came once.</div>';
+                else b.innerHTML = '<div><div style="font-size:40px">🎂</div>The Birthday style is already unlocked.<br>' + Math.max(1, Math.ceil(r.left / 864e5)) + ' day(s) left · find it in the 🎨 button</div>';
+            } },
+            // 🎁 SECRET #2: code 2001 → opens the separate birthday page (the same page that opens by itself on the birthday, Qatar time). Page file: BDAY_PAGE.url (top of the file).
+            { id: 'bday-page', code: '2001', type: 'js', title: 'Birthday page', confetti: false, run: function (ctx) {
+                const b = ctx.box; b.style.cssText = 'display:grid;place-items:center;text-align:center;padding:14px;color:#fff;font:800 clamp(12px,3.4vw,16px)/1.45 Inter,system-ui,sans-serif';
+                b.innerHTML = '<div><div style="font-size:44px">🎂</div>Opening the birthday page…</div>';
+                setTimeout(function () { try { sessionStorage.removeItem((window.BDAY_PAGE || {}).flag); } catch (e) {} location.href = ((window.BDAY_PAGE || {}).url || 'birthday-flow-sample.html') + '?from=tv'; }, 1200);
+            } },
             // ✏️ TEST ENTRY — change or delete it
             { id: 'hello', code: '1234', type: 'text', emoji: '💌', title: 'Secret signal #1', text: 'You found a hidden frequency!\nMore secrets will show up here from time to time. 👀' },
             // ✏️ EXAMPLES — copy a line, remove the //, change the code:
@@ -5619,14 +5754,17 @@
 
                 // GET helper (list / status)
                 async api(action, params) {
-                    const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 15000);
+                    if (!window.MattyNet.allowed('guestbook')) throw new Error('paused'); // 🔌 circuit breaker: the wall is resting after repeated failures
+                    const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 15000), t0 = performance.now();
                     try {
                         const qs = new URLSearchParams(Object.assign({ action }, params || {})).toString();
                         const r = await fetch(GUESTBOOK.url + (GUESTBOOK.url.includes('?') ? '&' : '?') + qs, { signal: ctl.signal, cache: 'no-store' });
                         if (!r.ok) throw new Error('HTTP ' + r.status);
                         const d = await r.json();
                         if (!d || !d.ok) throw new Error('bad response');
+                        window.MattyNet.ok('guestbook', performance.now() - t0);
                         return d;
+                    } catch (e) { window.MattyNet.fail('guestbook', e && e.message); throw e;
                     } finally { clearTimeout(t); }
                 },
                 // 📥 loadMessages — fetches the approved notes (and refreshes the status of this visitor's own pending note)
@@ -5666,11 +5804,20 @@
                     if (!this.draftId) this.draftId = uid(); // same id on retries, so a note can never be saved twice
                     const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 20000);
                     try {
-                        const r = await fetch(GUESTBOOK.url, {
-                            method: 'POST', redirect: 'follow', signal: ctl.signal,
+                        const send = (signal) => fetch(GUESTBOOK.url, {
+                            method: 'POST', redirect: 'follow', signal: signal,
                             headers: { 'Content-Type': 'text/plain;charset=utf-8' }, // "simple" request: no CORS pre-flight needed
                             body: JSON.stringify({ action: 'add', id: this.draftId, device: this.deviceId, name, message, website: this.website })
                         });
+                        let r; const t1 = performance.now();
+                        try { r = await send(ctl.signal); }
+                        catch (e1) { // 🔁 one automatic retry after a network hiccup. Safe: the note keeps the SAME id (draftId), so the server can never store it twice (idempotent)
+                            window.MattyNet.fail('guestbook-post', e1 && e1.name === 'AbortError' ? 'timeout' : 'network');
+                            await new Promise((res) => setTimeout(res, 2000));
+                            const c2 = new AbortController(), t2 = setTimeout(() => c2.abort(), 15000);
+                            try { r = await send(c2.signal); } finally { clearTimeout(t2); }
+                        }
+                        window.MattyNet.ok('guestbook-post', performance.now() - t1);
                         const d = await r.json();
                         if (d && d.ok) {
                             this.mine.unshift({ id: this.draftId, name, message, ts: Date.now() }); this.saveMine();
@@ -5707,18 +5854,83 @@
         /* 🐙 GitHub folder reader (used by the Safari photos and the character cards): asks GitHub's public API which files a folder holds, so new files appear
            with NO code change. Results are remembered 6 h. If the repo moves, edit GH_REPO / GH_BRANCH. Returns null when GitHub can't be reached. */
         const GH_REPO = 'mateovvg/Matty', GH_BRANCH = 'main';
+        /* =========================================================
+           🛡️ MATTY NET — the small "resilience + observability" layer (system-design ideas that really fit a static site)
+             • Circuit breaker  : after 3 failures in a row a service (GitHub / guestbook) is left alone for a while (1 → 2 → 4 … max 10 min) instead of being hammered;
+                                   GitHub's "rate limit" answer (HTTP 403/429) pauses it until GitHub says the limit resets.
+             • Stale-if-error   : if GitHub can't be reached, the last remembered folder list is used (even if older than 6 h) — photos never disappear because of an outage.
+             • Observability    : every failure is written to a tiny in-memory log. Add  ?debug=1  to the address to see a live panel (services, errors, FPS, LCP/CLS, broken images).
+           Nothing is sent anywhere — it all stays in the visitor's browser. ✏️ Limits: NET_LIMITS below.
+           ========================================================= */
+        const NET_LIMITS = { failsToOpen: 3, baseCoolMs: 60e3, maxCoolMs: 600e3, logSize: 40 };
+        window.MattyNet = (function () {
+            const S = {}, LOG = [], vit = { lcp: 0, cls: 0, long: 0, fps: 0, img: 0 };
+            const svc = (n) => S[n] || (S[n] = { name: n, fails: 0, openUntil: 0, ok: 0, bad: 0, ms: 0, err: '' });
+            function log(kind, msg) { LOG.push({ t: Date.now(), k: kind, m: String(msg).slice(0, 160) }); if (LOG.length > NET_LIMITS.logSize) LOG.shift(); }
+            function allowed(n) { return Date.now() >= svc(n).openUntil; }
+            function ok(n, ms) { const s = svc(n); s.fails = 0; s.openUntil = 0; s.ok++; s.ms = Math.round(ms || 0); }
+            function fail(n, why, coolMs) {
+                const s = svc(n); s.fails++; s.bad++; s.err = String(why || '').slice(0, 80);
+                if (coolMs) s.openUntil = Date.now() + Math.min(coolMs, 6 * 3600e3);
+                else if (s.fails >= NET_LIMITS.failsToOpen) s.openUntil = Date.now() + Math.min(NET_LIMITS.baseCoolMs * Math.pow(2, s.fails - NET_LIMITS.failsToOpen), NET_LIMITS.maxCoolMs);
+                log('net', n + ' failed: ' + s.err + (s.openUntil > Date.now() ? ' · paused ' + Math.round((s.openUntil - Date.now()) / 1000) + 's' : ''));
+            }
+            try {
+                window.addEventListener('error', (e) => { if (e.target && e.target !== window && e.target.tagName === 'IMG') { vit.img++; log('img', e.target.currentSrc || e.target.src || 'image'); } else log('js', (e.message || 'error') + (e.lineno ? ' @' + e.lineno : '')); }, true);
+                window.addEventListener('unhandledrejection', (e) => log('promise', (e.reason && (e.reason.message || e.reason)) || 'rejected'));
+                if ('PerformanceObserver' in window) {
+                    const po = (type, cb) => { try { new PerformanceObserver((l) => l.getEntries().forEach(cb)).observe({ type: type, buffered: true }); } catch (x) {} };
+                    po('largest-contentful-paint', (e) => { vit.lcp = Math.round(e.startTime); });
+                    po('layout-shift', (e) => { if (!e.hadRecentInput) vit.cls = Math.round((vit.cls + e.value) * 1000) / 1000; });
+                    po('longtask', () => { vit.long++; });
+                }
+            } catch (x) {}
+            // 🔎 the debug panel exists ONLY with ?debug=1
+            if (/[?&]debug=1\b/.test(location.search)) {
+                let frames = 0, t0 = performance.now();
+                (function loop(t) { frames++; if (t - t0 >= 1000) { vit.fps = Math.round(frames * 1000 / (t - t0)); frames = 0; t0 = t; } requestAnimationFrame(loop); })(t0);
+                const ready = () => {
+                    const box = document.createElement('div'); box.id = 'matty-debug'; box.setAttribute('role', 'region'); box.setAttribute('aria-label', 'Debug panel');
+                    box.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:2147483000;width:min(340px,calc(100vw - 16px));max-height:60vh;overflow:auto;background:#0f0b24;color:#e9e6ff;border:2px solid #5ff2ff;border-radius:12px;font:11px/1.45 ui-monospace,Menlo,Consolas,monospace;padding:8px 10px;box-shadow:0 6px 24px rgba(0,0,0,.5)';
+                    const out = document.createElement('div'); out.style.cssText = 'white-space:pre-wrap;word-break:break-all'; const bar = document.createElement('div'); bar.style.cssText = 'display:flex;gap:6px;margin-bottom:6px';
+                    const mk = (txt, fn) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = txt; b.style.cssText = 'font:700 11px ui-monospace,monospace;background:#5ff2ff;color:#0f0b24;border:0;border-radius:6px;padding:4px 8px;cursor:pointer'; b.onclick = fn; return b; };
+                    let open = true; bar.appendChild(mk('hide', () => { open = !open; out.style.display = open ? '' : 'none'; }));
+                    bar.appendChild(mk('copy report', () => { try { navigator.clipboard.writeText(text()); } catch (x) {} }));
+                    const text = () => ['MATTY DEBUG ' + new Date().toISOString(), 'FPS ' + vit.fps + ' · LCP ' + vit.lcp + 'ms · CLS ' + vit.cls + ' · long tasks ' + vit.long + ' · broken images ' + vit.img]
+                        .concat(Object.keys(S).map((k) => { const s = S[k]; return k + ': ' + (Date.now() < s.openUntil ? 'PAUSED ' + Math.round((s.openUntil - Date.now()) / 1000) + 's' : 'ok') + ' · ok ' + s.ok + ' · fail ' + s.bad + ' · ' + s.ms + 'ms' + (s.err ? ' · ' + s.err : ''); }))
+                        .concat(['— log —']).concat(LOG.slice().reverse().map((l) => new Date(l.t).toLocaleTimeString() + ' [' + l.k + '] ' + l.m)).join('\n');
+                    box.appendChild(bar); box.appendChild(out); document.body.appendChild(box);
+                    setInterval(() => { if (open) { out.textContent = text(); } }, 1000);
+                };
+                if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ready); else ready();
+            }
+            return { allowed: allowed, ok: ok, fail: fail, log: log, state: () => S, vitals: vit };
+        })();
         window.MattyGH = (function () {
             const TTL = 6 * 3600e3, busy = {}, IMG = /\.(jpe?g|jfif|pjpeg|png|apng|webp|gif|avif|bmp|ico|svg)$/i;   // every format a browser can show (HEIC is not supported by most browsers)
             function read(path) { try { const o = JSON.parse(localStorage.getItem('matty-gh:' + path) || 'null'); if (o && Date.now() - o.t < TTL && Array.isArray(o.n)) return o.n; } catch (e) {} return null; }
             function save(path, n) { try { localStorage.setItem('matty-gh:' + path, JSON.stringify({ t: Date.now(), n: n })); } catch (e) {} }
+            function stale(path) { try { const o = JSON.parse(localStorage.getItem('matty-gh:' + path) || 'null'); if (o && Array.isArray(o.n)) return o.n; } catch (e) {} return null; }   // 🕰 any remembered list, however old
+            function blockedUntil() { try { return +localStorage.getItem('matty-gh-block') || 0; } catch (e) { return 0; } }       // rate-limit pause survives page reloads
             function list(path) {
                 const c = read(path); if (c) return Promise.resolve(c);
                 if (busy[path]) return busy[path];
-                const ctl = ('AbortController' in window) ? new AbortController() : null, tm = setTimeout(() => { try { ctl && ctl.abort(); } catch (e) {} }, 6000);
+                if (Date.now() < blockedUntil() || !window.MattyNet.allowed('github')) return Promise.resolve(stale(path)); // 🔌 circuit open: don't ask GitHub, use what we remember
+                const ctl = ('AbortController' in window) ? new AbortController() : null, tm = setTimeout(() => { try { ctl && ctl.abort(); } catch (e) {} }, 6000), t0 = performance.now();
                 return (busy[path] = fetch('https://api.github.com/repos/' + GH_REPO + '/contents/' + path.split('/').map(encodeURIComponent).join('/') + '?ref=' + GH_BRANCH, { headers: { Accept: 'application/vnd.github+json' }, signal: ctl ? ctl.signal : undefined })
-                    .then((r) => { if (r.status === 404) return []; if (!r.ok) throw 0; return r.json(); })
+                    .then((r) => {
+                        if (r.status === 404) { window.MattyNet.ok('github', performance.now() - t0); return []; }
+                        if (r.status === 403 || r.status === 429) { // GitHub's anonymous limit (60 / hour) is used up → pause until it resets
+                            const reset = Number(r.headers.get('x-ratelimit-reset')) * 1000, wait = reset > Date.now() ? reset - Date.now() : 15 * 60e3;
+                            try { localStorage.setItem('matty-gh-block', String(Date.now() + Math.min(wait, 3600e3))); } catch (e) {}
+                            window.MattyNet.fail('github', 'rate limit (HTTP ' + r.status + ')', wait); throw 0;
+                        }
+                        if (!r.ok) { window.MattyNet.fail('github', 'HTTP ' + r.status); throw 0; }
+                        window.MattyNet.ok('github', performance.now() - t0); return r.json();
+                    })
                     .then((a) => { const n = (Array.isArray(a) ? a : []).filter((f) => f && f.type === 'file' && IMG.test(f.name)).map((f) => f.name).sort((x, y) => x.localeCompare(y, undefined, { numeric: true, sensitivity: 'base' })); save(path, n); return n; })
-                    .catch(() => null).then((v) => { clearTimeout(tm); delete busy[path]; return v; }));
+                    .catch((e) => { if (e !== 0) window.MattyNet.fail('github', e && e.name === 'AbortError' ? 'timeout' : 'network'); return stale(path); }) // 🕰 stale-if-error
+                    .then((v) => { clearTimeout(tm); delete busy[path]; return v; }));
             }
             return { list: list };
         })();
@@ -6134,6 +6346,7 @@
                 showToast(txt) { this.toast.text = txt; this.toast.show = true; setTimeout(() => this.toast.show = false, 2000); },
                 handleMouseMove(e) {
                     this.mX = e.clientX; this.mY = e.clientY;
+                    if (this.gameActive && !this.isTouch && !this._rr) { this._rr = requestAnimationFrame(() => { this._rr = 0; this.updateRadar(); }); }
                     if (window.innerWidth >= 1024 && window.gsap) gsap.to('#cursor', { x: e.clientX, y: e.clientY, xPercent: -50, yPercent: -50, duration: 0.1 });
                     document.documentElement.style.setProperty('--x', e.clientX + 'px');
                     document.documentElement.style.setProperty('--y', e.clientY + 'px');
@@ -6195,14 +6408,15 @@
                     });
                 },
                 _nearest() {
-                    const cx = window.innerWidth / 2, cy = window.scrollY + window.innerHeight / 2;
+                    const useMouse = !this.isTouch && this.mX > -100, cx = useMouse ? this.mX : window.innerWidth / 2, cy = window.scrollY + (useMouse ? this.mY : window.innerHeight / 2);   // desktop: hot/cold follows the mouse · touch: the middle of the screen
                     let best = null, bd = Infinity;
                     this.targets.forEach((t, i) => { if (t.clicked) return; const d = Math.hypot(t.x + 24 - cx, t.y + 24 - cy); if (d < bd) { bd = d; best = i; } });
                     return best === null ? null : { i: best, d: bd };
                 },
                 updateRadar() {
                     const n = this._nearest(); if (!n) return;
-                    const t = this.targets[n.i], dx = t.x + 24 - window.innerWidth / 2, dy = t.y + 24 - (window.scrollY + window.innerHeight / 2);
+                    const useMouse = !this.isTouch && this.mX > -100, ox = useMouse ? this.mX : window.innerWidth / 2, oy = window.scrollY + (useMouse ? this.mY : window.innerHeight / 2);
+                    const t = this.targets[n.i], dx = t.x + 24 - ox, dy = t.y + 24 - oy;
                     const lvl = n.d < 200 ? ['hot', 'HOT 🔥 TAP!'] : n.d < 480 ? ['warm', 'WARM ☀️'] : n.d < 1000 ? ['cool', 'COOL 🌤️'] : ['cold', 'COLD ❄️'];
                     this.heat = { level: lvl[0], label: lvl[1], angle: Math.round(Math.atan2(dy, dx) * 180 / Math.PI) };
                     // gentle buzz when you are getting hot (phones that support it)
@@ -6485,7 +6699,7 @@
                     this.score = 0; this.gameActive = true;
                     this.targets = this._pickTargets();
                     window.scrollTo({ top: 0, behavior: 'smooth' });
-                    this.showToast(this.isTouch ? "FOLLOW THE ARROW 🎯" : "SCANNING FOR SECRETS...");
+                    this.showToast(this.isTouch ? "FOLLOW THE ARROW 🎯" : "SCANNING… FOLLOW HOT / COLD 🔥❄️");
                     this.updateRadar(); this._armHint();
                     this._raf = 0;
                     this._scrollFn = () => { if (this._raf) return; this._raf = requestAnimationFrame(() => { this._raf = 0; this.scrollTick++; this.updateRadar(); }); };
@@ -7373,7 +7587,7 @@
             else {
                 const cell = W / 8, off = ((opt && opt.still) ? 0 : (((opt && opt.bgu != null) ? opt.bgu : u) / st.dur) * cell * 2) % (cell * 2); // opt.bgu = the video's own clock, so the checkerboard moves from the very first frame
                 for (let r = -2; r * cell + off < H; r++) for (let c = -2; c * cell + off < W; c++) if ((((r + c) % 2) + 2) % 2 === 0) g.rect(c * cell + off, r * cell + off, cell, cell, pal.bg2);
-                g.beg(); circ(g, W / 2, H * M.cyr, W * .37); g.draw(pal.disc, pal.ink, W * .006);
+                g.beg(); circ(g, W / 2, H * M.cyr, Math.min(W * .37, H * .44)); g.draw(pal.disc, pal.ink, Math.min(W, H * 1.4) * .006); // the disc never grows past the height of wide screens (it used to swallow a 16:9 PC screen)
             }
             g.save();
             if (st.pulse !== 1) { g.tr(W / 2, H / 2); g.sc(st.pulse); g.tr(-W / 2, -H / 2); }
@@ -7659,7 +7873,12 @@
             document.body.appendChild(fsEl); // lives on <body> so no section transform can ever offset a fixed layer
             const fcv = fsEl.querySelector('#g-fcv'), fin = fsEl.querySelector('#g-fs-in'), toastEl = fsEl.querySelector('#g-fs-toast'), palBox = fsEl.querySelector('#g-fs-pals'), mbtn = fsEl.querySelector('#g-fs-motion'), xbtn = fsEl.querySelector('#g-fs-x');
             let prevRi = 0, idleT = 0, toastT = 0, lastFocus = null, palFor = '';
-            const shape = () => { const w = Math.max(1, window.innerWidth), h = Math.max(1, window.innerHeight), R = RATIOS[4]; R.w = w; R.h = h; R.cy = h > w ? .37 : .46; }; // word sits a little above the middle so the bar / keyboard never covers it
+            const shape = () => {   /* the word + its garden are centred in the VISIBLE area (follows the real overlay box and the on-screen keyboard) on every phone, tablet and desktop */
+                const vv = window.visualViewport, R = RATIOS[4];
+                if (vv && TOUCH) { fsEl.style.top = vv.offsetTop + 'px'; fsEl.style.height = vv.height + 'px'; fsEl.style.bottom = 'auto'; } else { fsEl.style.top = ''; fsEl.style.height = ''; fsEl.style.bottom = ''; }
+                const w = Math.max(1, Math.round(fsEl.clientWidth || (vv && vv.width) || window.innerWidth)), h = Math.max(1, Math.round(fsEl.clientHeight || (vv && vv.height) || window.innerHeight));
+                R.w = w; R.h = h; R.cy = .5;
+            };
             const showUI = () => { fsEl.classList.remove('gfs-idle'); clearTimeout(idleT); idleT = setTimeout(() => { if (document.activeElement !== fin) fsEl.classList.add('gfs-idle'); }, 3800); };
             fsToast = function (t) { toastEl.textContent = t; toastEl.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => toastEl.classList.remove('on'), 2600); };
             syncFull = function () {
@@ -7726,6 +7945,7 @@
             new IntersectionObserver((en) => { vis = en[0].isIntersecting; if (vis) { ensureFonts(); kick(); } }, { rootMargin: '300px' }).observe($('.g-app'));
         } else { vis = true; ensureFonts(); kick(); }
         document.addEventListener('visibilitychange', () => { if (!document.hidden) kick(); });
+        if (window.visualViewport) { let vz = 0; const vr = () => { clearTimeout(vz); vz = setTimeout(() => { if (S.full && window.fsReshape) { window.fsReshape(); size(); kick(); if (RM) draw(performance.now()); } }, 90); }; window.visualViewport.addEventListener('resize', vr); window.visualViewport.addEventListener('scroll', vr); }
         let rz = 0; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (S.full && window.fsReshape) window.fsReshape(); size(); kick(); if (RM) draw(performance.now()); }, 120); });
     })();
     </script>
@@ -7792,11 +8012,18 @@
     /* ---- palette -> the Garden-style variables ----
        dark palettes: a deep wall, slightly lighter soft cards, LIGHT text, jewel-toned accents (so light text stays readable on them)
        light palettes: a soft "clay" look = the Matty variables (light cards, dark ink) */
+    /* the Garden style is ALWAYS a dark night garden: a palette that is light or saturated (yellow, cyan, red, pale blue...) is deepened to a very dark wall of the same hue,
+       so the light text, lamp colour and card surfaces written for the Garden style stay readable on every palette */
+    function gardenBg(kind, p) {
+        var bg = (kind === 'bloom' && lum(p.bg) < .3) ? mix(p.bg, '#000000', .6) : p.bg, n = 0;
+        while (lum(bg) > .05 && n++ < 40) bg = mix(bg, '#000000', .12);
+        return bg;
+    }
     function garden(kind, p) {
-        var v = base(kind, p), bg = lum(p.bg) < .3 && kind === 'bloom' ? mix(p.bg, '#000000', .6) : p.bg;
-        var glow = v.yellow;
-        if (lum(bg) >= .3) { v.glow = mix(glow, '#000000', .1); return finish(v); }
+        var v = base(kind, p), bg = gardenBg(kind, p), glow = v.yellow, n = 0;
+        while (contrast(glow, bg) < 6 && n++ < 20) glow = mix(glow, '#ffffff', .1);
         var text = kind === 'noir' ? (lum(p.text) > .5 ? p.text : '#f4ecdc') : p.fill, d = {};
+        if (contrast(text, bg) < 9) text = '#f4ecdc';
         d['purple'] = bg; d['purple-l'] = mix(bg, '#ffffff', .035); d['purple-d'] = mix(bg, '#000000', .25);
         d['cream'] = mix(bg, '#ffffff', .075); d['pink'] = mix(bg, '#ffffff', .13); d['pink-l'] = mix(bg, '#ffffff', .045); d['ink'] = text;
         ['orange', 'orange-l', 'red', 'yellow', 'yellow-l', 'teal', 'sky'].forEach(function (k) { d[k] = dim(v[k], text, 3.9); });
@@ -8137,8 +8364,8 @@
     window.addEventListener('matty-freeze', function (e) { Flora.pause(!!e.detail); }); // Mini Games open -> garden canvas sleeps
     function floraColors(t) {
         var p = t.p, o, hx = mix;
-        if (t.kind === 'noir') o = { bg: p.bg, vine: p.vine, vineHi: p.vineHi, rose: p.rose, roseD: p.roseD, roseHi: p.roseHi, alt: p.alt };
-        else { var r = p.petals[0]; o = { bg: p.bg, vine: p.stem || p.petals[2], vineHi: p.leaf || p.petals[2], rose: r, roseD: hx(r, '#000000', .4), roseHi: hx(r, '#ffffff', .6), alt: p.petals[1] || p.alt || r }; }
+        if (t.kind === 'noir') o = { bg: gardenBg('noir', p), vine: p.vine, vineHi: p.vineHi, rose: p.rose, roseD: p.roseD, roseHi: p.roseHi, alt: p.alt };
+        else { var r = p.petals[0]; o = { bg: gardenBg('bloom', p), vine: p.stem || p.petals[2], vineHi: p.leaf || p.petals[2], rose: r, roseD: hx(r, '#000000', .4), roseHi: hx(r, '#ffffff', .6), alt: p.petals[1] || p.alt || r }; }
         o.dark = lum(o.bg) < .35; return o;
     }
 
@@ -8611,5 +8838,484 @@
         Array.prototype.forEach.call(document.querySelectorAll('img[data-img-base]'), arm);
     })();
     </script>
+
+<!-- =====================================================================================
+     🎁 BIRTHDAY WISH COVERS  (only in the birthday theme: the birthday itself or ?birthday=1)
+     Every section of the site is wrapped in its own birthday message to Matty (a different style + wording each).
+     A button at the very end of the page ("Show the real site" / "Bring back the wishes") switches between the covers and the real content.
+     The covers are ON by default. ✏️ Edit the wording in the BW_ITEMS list inside the script below.
+     ===================================================================================== -->
+<style id="bw-css">
+/* ---------- base cover (fixed colours on purpose: they never depend on the style/palette, so text can never vanish) ---------- */
+.bw-host{position:relative}
+.bw-cover{position:absolute;inset:8px 12px 16px 8px;z-index:20;overflow:clip;border-radius:26px;border:4px solid #16112e;box-shadow:8px 8px 0 #16112e;display:block;color:#16112e;font-family:Inter,system-ui,-apple-system,'Segoe UI',sans-serif;isolation:isolate;transition:opacity .6s ease,transform .7s cubic-bezier(.3,1.3,.5,1),filter .6s ease,visibility 0s}
+.bw-cover.bw-center{display:flex;align-items:center;justify-content:center;padding:34px 0}
+.bw-cover.bw-tall{padding:44px 0 70px}
+.bw-cover.bw-tall .bw-stick{position:sticky;top:max(96px,calc(50vh - 150px))}
+.bw-bg{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.bw-stick{position:relative;z-index:2;width:min(580px,calc(100% - 28px));margin:0 auto}
+.bw-h{font-family:'Abril Fatface',Georgia,'Times New Roman',serif;font-weight:400;line-height:1.02;margin:0}
+.bw-p{font-weight:600;line-height:1.45;font-size:clamp(15px,2.3vw,18px);margin:.7rem 0 0}
+html.bw-reveal .bw-cover{opacity:0;visibility:hidden;transform:scale(1.04);filter:blur(10px);pointer-events:none;transition:opacity .7s ease,transform .8s ease,filter .7s ease,visibility 0s .8s}
+/* ⚖️ while the wishes are ON, every section is only as tall as its wish card (the real content is clipped away, not deleted) → no long empty covers */
+html.bw-on:not(.bw-reveal) .bw-host:not(.bw-tvhost){height:var(--bw-h,420px);min-height:0!important;overflow:clip;margin-top:clamp(36px,6vw,64px)!important}
+html.bw-on:not(.bw-reveal) .bday-wish{display:none!important}
+.bw-cover:not(.bw-live) *,.bw-cover:not(.bw-live) *::before,.bw-cover:not(.bw-live) *::after{animation-play-state:paused!important}
+@keyframes bwSwing{from{transform:rotate(-3.5deg)}to{transform:rotate(3.5deg)}}
+@keyframes bwBob{0%,100%{transform:translateX(-50%) translateY(0) rotate(-4deg)}50%{transform:translateX(-50%) translateY(-9px) rotate(4deg)}}
+@keyframes bwWob{from{transform:rotate(calc(var(--r) - 1.6deg))}to{transform:rotate(calc(var(--r) + 1.6deg))}}
+@keyframes bwFlick{0%,18%,22%,62%,66%,100%{opacity:1}20%,64%{opacity:.55}21%,65%{opacity:.9}}
+@keyframes bwScroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@keyframes bwScrollR{from{transform:translateX(-50%)}to{transform:translateX(0)}}
+@keyframes bwFloat{0%{transform:translateY(0) rotate(0)}100%{transform:translateY(-120%) rotate(40deg)}}
+@keyframes bwSway{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
+@keyframes bwFlame{0%,100%{transform:scale(1,1) rotate(-3deg)}50%{transform:scale(.88,1.12) rotate(4deg)}}
+@keyframes bwFill{0%{width:0}70%,100%{width:100%}}
+@keyframes bwShine{0%{transform:translateX(-120%)}60%,100%{transform:translateX(220%)}}
+@keyframes bwPaper{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes bwFly{from{transform:translateX(-14%)}to{transform:translateX(112vw)}}
+@keyframes bwTvLine{0%{opacity:0;transform:scale(.92)}4%,30%{opacity:1;transform:scale(1)}34%,100%{opacity:0;transform:scale(1.04)}}
+@keyframes bwStamp{0%{transform:rotate(-14deg) scale(2.2);opacity:0}30%,100%{transform:rotate(-14deg) scale(1);opacity:.92}}
+@keyframes bwPop{0%{transform:scale(.7);opacity:0}100%{transform:scale(1);opacity:1}}
+@keyframes bwBeam{from{opacity:.25}to{opacity:.7}}
+@keyframes bwStat{0%,100%{transform:translateX(0)}50%{transform:translateX(-4px)}}
+
+/* ---------- 1 · GIFT WRAP (welcome + poster) ---------- */
+.bw-s-gift{background:radial-gradient(circle,#ffd3e8 3.5px,transparent 4.5px) 0 0/38px 38px,radial-gradient(circle,#fff 3px,transparent 4px) 19px 19px/38px 38px,#f06aa8}
+.bw-s-gift .bw-rib{position:absolute;border:0 solid #16112e;background:linear-gradient(90deg,#ffb800,#ffe066 50%,#ffb800)}
+.bw-s-gift .bw-rib.v{left:50%;top:0;bottom:0;width:58px;margin-left:-29px;border-left-width:3px;border-right-width:3px}
+.bw-s-gift .bw-rib.h{left:0;right:0;top:64px;height:58px;border-top-width:3px;border-bottom-width:3px;background:linear-gradient(180deg,#ffb800,#ffe066 50%,#ffb800)}
+.bw-s-gift .bw-bow{position:absolute;left:50%;top:38px;font-size:clamp(78px,15vw,118px);line-height:1;filter:drop-shadow(0 4px 0 #16112e);animation:bwBob 2.6s ease-in-out infinite}
+.bw-tag{position:relative;background:#fff6e6;border:3px solid #16112e;border-radius:10px 10px 22px 22px;padding:34px 22px 20px;text-align:center;box-shadow:6px 6px 0 #16112e;transform-origin:50% -30px;animation:bwSwing 3.8s ease-in-out infinite alternate}
+.bw-tag::before{content:'';position:absolute;left:50%;top:10px;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:#f06aa8;border:3px solid #16112e}
+.bw-tag small{display:block;font:800 11px/1.2 Inter,system-ui,sans-serif;letter-spacing:.24em;text-transform:uppercase;color:#7a2250}
+.bw-tag .bw-h{font-size:clamp(34px,8vw,54px);color:#16112e;margin:.35rem 0 0}
+
+/* ---------- 2 · HANDWRITTEN LETTER (about) ---------- */
+.bw-s-letter{background:repeating-linear-gradient(180deg,transparent 0 33px,#bcd7ee 33px 34px),#fffdf5}
+.bw-s-letter .bw-bg::before{content:'';position:absolute;top:0;bottom:0;left:clamp(34px,8vw,64px);width:2px;background:#e4606d}
+.bw-s-letter .bw-bg::after{content:'';position:absolute;left:10px;top:0;bottom:0;width:16px;background:radial-gradient(circle,#16112e 0 6px,transparent 7px) 0 20px/16px 120px repeat-y;opacity:.85}
+.bw-hand{font-family:'Caveat','Comic Sans MS',cursive;color:#1c2b4a;font-size:clamp(27px,5.6vw,38px);line-height:1.18;padding-left:clamp(22px,6vw,46px)}
+.bw-hand b{display:block;font-size:1.15em;color:#b3263a;margin-bottom:.15em}
+.bw-ty-off{visibility:hidden}
+.bw-sign{font-family:'Caveat','Comic Sans MS',cursive;color:#b3263a;font-size:clamp(26px,5vw,34px);text-align:right;margin:.5rem 0 0}
+
+/* ---------- 3 · STICKY NOTES WALL (traits) ---------- */
+.bw-s-sticky{background:radial-gradient(#a8763e 1.6px,transparent 2.3px) 0 0/16px 16px,#c9975c}
+.bw-notes{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.bw-note{position:relative;padding:24px 14px 16px;font:700 clamp(21px,4.4vw,27px)/1.12 'Caveat','Comic Sans MS',cursive;color:#16112e;box-shadow:4px 7px 0 rgba(22,17,46,.38);transform:rotate(var(--r));animation:bwWob 4s ease-in-out infinite alternate;animation-delay:var(--d);text-align:center}
+.bw-note::before{content:'';position:absolute;top:7px;left:50%;width:13px;height:13px;margin-left:-6px;border-radius:50%;background:#e63946;box-shadow:0 2px 0 rgba(0,0,0,.45)}
+.bw-note.big{grid-column:1/-1;font-size:clamp(25px,5.2vw,32px)}
+
+/* ---------- 4 · TV BIRTHDAY CHANNEL (lives inside the TV screen) ---------- */
+.bw-cover.bw-tv{inset:0;border:0;box-shadow:none;border-radius:0;z-index:5;background:#0e0b1f;color:#fff;display:block;overflow:hidden}
+.sr-tvwrap.is-tuning .bw-tv,.sr-tvwrap.is-off .bw-tv,.sr-screen:has(.sr-99.is-on) .bw-tv{display:none}
+.bw-tvbars{position:absolute;left:0;right:0;top:0;height:22%;display:flex}
+.bw-tvbars i{flex:1}
+.bw-tvch{position:absolute;left:10px;top:calc(22% + 8px);font:800 10px/1 Inter,system-ui,sans-serif;letter-spacing:.22em;color:#ffd23f;text-transform:uppercase}
+.bw-tvbody{position:absolute;left:0;right:0;top:22%;bottom:16%;display:grid;place-items:center;text-align:center;padding:0 14px}
+.bw-tvl{grid-area:1/1;opacity:0;font:900 clamp(22px,5.6vw,38px)/1.05 Inter,system-ui,sans-serif;text-transform:uppercase;letter-spacing:-.01em;color:#fff;text-shadow:3px 3px 0 #ff3d8b,6px 6px 0 #16112e;animation:bwTvLine 12s infinite}
+.bw-tvl small{display:block;margin-top:.6rem;font:700 clamp(11px,2.2vw,14px)/1.35 Inter,system-ui,sans-serif;text-transform:none;letter-spacing:.02em;color:#ffe9a8;text-shadow:none}
+.bw-tvtick{position:absolute;left:0;right:0;bottom:0;height:16%;background:#e63946;display:flex;align-items:center;overflow:hidden;border-top:3px solid #fff}
+.bw-tvtick span{display:inline-block;white-space:nowrap;font:800 clamp(10px,2vw,13px)/1 Inter,system-ui,sans-serif;letter-spacing:.14em;color:#fff;animation:bwScroll 22s linear infinite}
+
+/* ---------- 5 · NEON SIGN (vibes) ---------- */
+.bw-s-neon{background:repeating-linear-gradient(0deg,#33195a 0 3px,transparent 3px 36px),repeating-linear-gradient(90deg,#33195a 0 3px,transparent 3px 72px),#170b2b}
+.bw-s-neon .bw-bg{background:radial-gradient(70% 50% at 50% 30%,rgba(255,45,155,.28),transparent 70%)}
+.bw-neonbox{border:3px solid #ff5fb0;border-radius:20px;padding:26px 18px 22px;text-align:center;background:rgba(14,5,30,.82);box-shadow:0 0 14px #ff5fb0,inset 0 0 18px rgba(255,95,176,.45)}
+.bw-nh1{font:400 clamp(42px,11vw,82px)/.95 'Abril Fatface',Georgia,serif;color:#ffd9f0;text-shadow:0 0 6px #ff5fb0,0 0 20px #ff5fb0,0 0 44px #ff2d9b;animation:bwFlick 5s infinite}
+.bw-nh2{font:400 clamp(34px,9vw,64px)/1 'Abril Fatface',Georgia,serif;color:#d8fbff;text-shadow:0 0 6px #3de3ff,0 0 18px #3de3ff,0 0 38px #00b8ff;animation:bwFlick 6.5s infinite .8s}
+.bw-neonbox .bw-p{color:#f4eaff}
+
+/* ---------- 6 · MOVIE TITLE CARD (gallery) ---------- */
+.bw-s-film{background:#0b0a10;color:#f6ecd2}
+.bw-s-film .bw-bg::before,.bw-s-film .bw-bg::after{content:'';position:absolute;left:0;right:0;height:38px;background:repeating-linear-gradient(90deg,transparent 0 12px,#f3e9d2 12px 32px,transparent 32px 46px) 0 9px/auto 20px no-repeat #1d1a24}
+.bw-s-film .bw-bg::before{top:0}.bw-s-film .bw-bg::after{bottom:0}
+.bw-s-film .bw-beam{position:absolute;left:50%;top:0;width:150%;height:100%;transform:translateX(-50%);background:conic-gradient(from 168deg at 50% -8%,transparent 0,rgba(255,236,170,.2) 6deg,transparent 12deg);animation:bwBeam 1.6s ease-in-out infinite alternate}
+.bw-film{text-align:center;padding:18px 8px}
+.bw-film small{display:block;font:800 clamp(10px,2vw,12px)/1 Inter,system-ui,sans-serif;letter-spacing:.42em;color:#ffd23f;text-transform:uppercase}
+.bw-film .bw-h{font-size:clamp(36px,9vw,66px);color:#f6ecd2;margin:.5rem 0;text-shadow:0 0 22px rgba(255,210,63,.35)}
+.bw-film .bw-p{color:#ece0c4}
+.bw-film .bw-st{display:block;margin-top:.9rem;color:#ffd23f;font:800 13px/1 Inter,system-ui,sans-serif;letter-spacing:.3em}
+
+/* ---------- 7 · BOARDING PASS (journeys) ---------- */
+.bw-s-pass{background:#fff6e6}
+.bw-s-pass .bw-bg{inset:10px;border:14px solid transparent;border-image:repeating-linear-gradient(135deg,#e63946 0 14px,#fff6e6 14px 28px,#2b7fe0 28px 42px,#fff6e6 42px 56px) 14}
+.bw-plane{position:absolute;top:16px;left:0;font-size:30px;animation:bwFly 9s linear infinite}
+.bw-pass{position:relative;background:#fff;border:3px solid #16112e;border-radius:16px;padding:0;box-shadow:6px 6px 0 #16112e;overflow:hidden}
+.bw-pass header{display:flex;justify-content:space-between;align-items:center;background:#2b7fe0;color:#fff;padding:10px 16px;font:800 12px/1 Inter,system-ui,sans-serif;letter-spacing:.24em}
+.bw-pass .bw-fields{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;padding:14px 16px 4px}
+.bw-pass .bw-fields span{display:block;font:700 9.5px/1 Inter,system-ui,sans-serif;letter-spacing:.2em;color:#4b4770;text-transform:uppercase}
+.bw-pass .bw-fields b{display:block;margin-top:3px;font:800 17px/1.1 Inter,system-ui,sans-serif;color:#16112e}
+.bw-pass .bw-p{padding:0 16px;margin:.7rem 0 0}
+.bw-pass .bw-bar{height:34px;margin:14px 16px 16px;background:repeating-linear-gradient(90deg,#16112e 0 2px,#fff 2px 4px,#16112e 4px 5px,#fff 5px 9px,#16112e 9px 12px,#fff 12px 14px)}
+
+/* ---------- 8 · BIRTHDAY CAKE (countdown) ---------- */
+.bw-s-cake{background:radial-gradient(circle,#fff 2.5px,transparent 3.5px) 0 0/44px 44px,linear-gradient(180deg,#ffb3d9,#ffe27a)}
+.bw-cakewrap{display:flex;flex-direction:column;align-items:center;gap:14px}
+.bw-cake{position:relative;width:230px;height:190px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.bw-cake .bw-plate{position:absolute;bottom:0;left:-12px;right:-12px;height:16px;background:#16112e;border-radius:10px}
+.bw-cake .bw-c2{position:absolute;bottom:12px;left:0;right:0;height:72px;background:#ffd23f;border:3px solid #16112e;border-radius:12px}
+.bw-cake .bw-c1{position:absolute;bottom:78px;left:28px;right:28px;height:58px;background:#ff7eb6;border:3px solid #16112e;border-radius:12px}
+.bw-cake .bw-c1::before{content:'';position:absolute;left:-3px;right:-3px;top:-3px;height:20px;background:#fff;border:3px solid #16112e;border-radius:12px 12px 14px 14px}
+.bw-cake .bw-cdl{position:absolute;bottom:132px;width:9px;height:34px;background:repeating-linear-gradient(180deg,#fff 0 6px,#43b9ea 6px 12px);border:2px solid #16112e}
+.bw-cake .bw-cdl:nth-child(1){left:70px}.bw-cake .bw-cdl:nth-child(2){left:110px}.bw-cake .bw-cdl:nth-child(3){left:150px}
+.bw-fl{position:absolute;left:50%;top:-22px;width:14px;height:20px;margin-left:-7px;background:radial-gradient(circle at 50% 70%,#fff3a0,#ffb400 60%,#ff7a2f);border-radius:50% 50% 50% 50%/62% 62% 38% 38%;box-shadow:0 0 14px 4px rgba(255,190,0,.7);transform-origin:50% 100%;animation:bwFlame .5s ease-in-out infinite;transition:opacity .35s,transform .35s}
+.bw-cake.is-out .bw-fl{opacity:0;transform:scale(.1);animation:none}
+.bw-cakebox{background:#fff6e6;border:3px solid #16112e;border-radius:18px;box-shadow:6px 6px 0 #16112e;padding:16px 20px;text-align:center}
+.bw-cakebox .bw-h{font-size:clamp(28px,7vw,42px)}
+.bw-cakebox .bw-t2{display:none}
+.bw-cake.is-out~.bw-cakebox .bw-t1{display:none}.bw-cake.is-out~.bw-cakebox .bw-t2{display:block;animation:bwPop .5s both}
+.bw-cakebox small{display:block;margin-top:.6rem;font:800 10.5px/1 Inter,system-ui,sans-serif;letter-spacing:.22em;color:#7a2250;text-transform:uppercase}
+
+/* ---------- 9 · ARCADE ACHIEVEMENT (games) ---------- */
+.bw-s-arcade{background:radial-gradient(circle,#fff 1px,transparent 1.6px) 0 0/53px 53px,radial-gradient(circle,#9fd 1px,transparent 1.6px) 21px 27px/71px 71px,#120d2b;color:#fff}
+.bw-s-arcade .bw-grid{position:absolute;left:-10%;right:-10%;bottom:0;height:46%;background:repeating-linear-gradient(90deg,rgba(255,95,200,.55) 0 2px,transparent 2px 48px),repeating-linear-gradient(0deg,rgba(95,255,255,.45) 0 2px,transparent 2px 36px);transform:perspective(260px) rotateX(58deg);transform-origin:bottom}
+.bw-arc{border:4px solid #5ff2ff;background:#1b1442;padding:20px 16px;text-align:center;font-family:'Press Start 2P',ui-monospace,Menlo,Consolas,monospace;box-shadow:0 0 0 4px #120d2b,0 0 26px rgba(95,242,255,.55)}
+.bw-arc small{display:block;font-size:clamp(9px,2.2vw,11px);line-height:1.6;color:#ffe14d;letter-spacing:.06em}
+.bw-arc .bw-big{display:block;margin:.9rem 0;font-size:clamp(20px,5.4vw,34px);line-height:1.25;color:#fff;text-shadow:3px 3px 0 #ff3d8b}
+.bw-arc p{margin:0 0 .9rem;font-size:clamp(9px,2.3vw,11px);line-height:1.9;color:#c9fbff}
+.bw-xp{height:18px;border:3px solid #fff;background:#0a0720;overflow:hidden}
+.bw-xp i{display:block;height:100%;background:repeating-linear-gradient(90deg,#43e97b 0 10px,#2bc464 10px 14px);animation:bwFill 3.2s steps(14) infinite}
+.bw-arc .bw-lv{display:block;margin-top:.8rem;font-size:clamp(10px,2.4vw,12px);color:#ffe14d;animation:bwFlick 2s infinite}
+
+/* ---------- 10 · MIDNIGHT GARDEN (garden) ---------- */
+.bw-s-garden{background:linear-gradient(180deg,#0b1030 0%,#1b2a63 55%,#3a1c5c 100%);color:#fdf3e1}
+.bw-s-garden .bw-bg{background:radial-gradient(circle,#fff 1px,transparent 1.7px) 0 0/61px 61px,radial-gradient(circle,#ffe8a8 1.3px,transparent 2px) 27px 33px/83px 83px}
+.bw-s-garden .bw-flw{position:absolute;bottom:-4px;left:0;right:0;display:flex;justify-content:space-around;font-size:clamp(34px,7vw,56px);line-height:1}
+.bw-s-garden .bw-flw span{display:inline-block;transform-origin:50% 100%;animation:bwSway 3.4s ease-in-out infinite alternate;animation-delay:var(--d)}
+.bw-s-garden .bw-pet{position:absolute;bottom:0;font-size:18px;opacity:.85;animation:bwFloat 9s linear infinite;animation-delay:var(--d)}
+.bw-gbox{text-align:center;background:rgba(9,12,38,.72);border:1px solid rgba(255,232,168,.55);border-radius:22px;padding:26px 20px;box-shadow:0 0 40px rgba(255,200,120,.2)}
+.bw-gbox .bw-h{font-family:'Newsreader','Playfair Display',Georgia,serif;font-style:italic;font-size:clamp(32px,7.6vw,52px);color:#ffe8a8;text-shadow:0 0 26px rgba(255,200,120,.5)}
+.bw-gbox .bw-p{color:#fdf3e1}
+
+/* ---------- 11 · ENVELOPE (cards) ---------- */
+.bw-s-env{background:repeating-linear-gradient(45deg,#ffd9a0 0 14px,#ffe9c4 14px 28px)}
+.bw-env{position:relative;padding-top:6px}
+.bw-paper{position:relative;background:#fffdf5;border:3px solid #16112e;border-radius:14px;padding:22px 20px 96px;text-align:center;box-shadow:5px 5px 0 rgba(22,17,46,.4);animation:bwPaper 3.6s ease-in-out infinite}
+.bw-paper small{display:block;font:800 11px/1 Inter,system-ui,sans-serif;letter-spacing:.24em;color:#b3263a;text-transform:uppercase}
+.bw-paper .bw-h{font-size:clamp(30px,7.4vw,46px);margin:.45rem 0 0}
+.bw-pocket{position:absolute;left:-6px;right:-6px;bottom:-4px;height:128px;background:#e8b765;border:3px solid #16112e;border-radius:6px 6px 16px 16px;clip-path:polygon(0 0,50% 52%,100% 0,100% 100%,0 100%)}
+.bw-pocket::after{content:'';position:absolute;left:0;right:0;bottom:0;height:62%;background:linear-gradient(180deg,#d9a24f,#e8b765)}
+.bw-seal{position:absolute;left:50%;bottom:36px;z-index:3;width:54px;height:54px;margin-left:-27px;border-radius:50%;background:#d62839;border:3px solid #16112e;display:grid;place-items:center;font-size:24px;color:#fff;box-shadow:0 4px 0 rgba(0,0,0,.3)}
+
+/* ---------- 12 · LED CROWD WALL (supporters) ---------- */
+.bw-s-led{background:#090912;color:#fff}
+.bw-led{position:absolute;left:0;right:0;white-space:nowrap;overflow:hidden;font:900 clamp(26px,6vw,46px)/1 Inter,system-ui,sans-serif;letter-spacing:.08em}
+.bw-led span{display:inline-block;animation:bwScroll 26s linear infinite}
+.bw-led.r span{animation-name:bwScrollR}
+.bw-led.c1{color:#ff5fb0;text-shadow:0 0 14px #ff2d9b}.bw-led.c2{color:#ffd23f;text-shadow:0 0 14px #ffb400}.bw-led.c3{color:#5ff2ff;text-shadow:0 0 14px #00b8ff}
+.bw-s-led .bw-bg::after{content:'';position:absolute;inset:0;background:radial-gradient(#090912 38%,transparent 42%) 0 0/6px 6px}
+.bw-ledbox{background:#14102a;border:3px solid #ffd23f;border-radius:20px;padding:22px 18px;text-align:center;box-shadow:0 0 0 5px #090912,0 0 30px rgba(255,210,63,.45)}
+.bw-ledbox small{display:block;font:800 11px/1 Inter,system-ui,sans-serif;letter-spacing:.3em;color:#5ff2ff;text-transform:uppercase}
+.bw-ledbox .bw-h{font-size:clamp(34px,8.4vw,58px);color:#fff;margin:.5rem 0 0;text-shadow:3px 3px 0 #ff3d8b}
+.bw-ledbox .bw-p{color:#e8e6ff}
+
+/* ---------- 13 · TELEGRAM (guestbook) ---------- */
+.bw-s-tele{background:repeating-linear-gradient(90deg,rgba(0,0,0,.03) 0 2px,transparent 2px 7px),#d8c7a1}
+.bw-tele{position:relative;background:#f7f0dd;border:2px solid #2b2118;padding:0 0 18px;box-shadow:6px 6px 0 rgba(43,33,24,.55);font-family:'Special Elite','Courier New',ui-monospace,monospace;color:#2b2118;-webkit-mask:radial-gradient(circle 6px at 8px 50%,transparent 98%,#000) left/51% 18px,radial-gradient(circle 6px at calc(100% - 8px) 50%,transparent 98%,#000) right/51% 18px;-webkit-mask-composite:source-over}
+.bw-tele{-webkit-mask:none;mask:none}
+.bw-tele header{background:#b3263a;color:#fff;text-align:center;padding:9px 10px;font-size:clamp(18px,4.6vw,26px);letter-spacing:.34em}
+.bw-tele .bw-tl{padding:14px 18px 0;font-size:clamp(14px,3.3vw,19px);line-height:1.6;text-transform:uppercase;letter-spacing:.04em}
+.bw-tele .bw-stamp{position:absolute;right:12px;bottom:10px;border:3px solid #b3263a;color:#b3263a;border-radius:10px;padding:6px 10px;font:900 12px/1.1 'Special Elite','Courier New',monospace;letter-spacing:.14em;transform:rotate(-14deg);opacity:.92;animation:bwStamp .7s .4s both}
+
+/* ---------- the toggle button in the footer (birthday theme only) ---------- */
+.bw-toggle{display:inline-flex!important;align-items:center;justify-content:center;gap:.6rem;margin:0 .4rem 1rem;position:relative;z-index:3;background:#ffc61a!important;color:#16112e!important;font-weight:900;min-height:52px}
+.bw-toggle .bw-tg{display:inline-block;animation:bwBobS 1.8s ease-in-out infinite}
+@keyframes bwBobS{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-4px) rotate(6deg)}}
+.bw-live-note{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media (max-width:640px){
+  .bw-cover{border-radius:20px;box-shadow:5px 5px 0 #16112e;border-width:3px}
+  .bw-s-gift .bw-rib.v{width:44px;margin-left:-22px}.bw-s-gift .bw-rib.h{height:44px;top:70px}
+  .bw-pass .bw-fields b{font-size:15px}
+}
+@media (prefers-reduced-motion:reduce){.bw-cover *,.bw-cover *::before,.bw-cover *::after{animation:none!important}.bw-tvl:first-child{opacity:1!important}}
+
+/* ===== cover v2 · "wrap & unwrap": full-bleed wrapping (no slivers), inner frame, section chip, per-section peek, animated height ===== */
+.bw-cover:not(.bw-tv){inset:0;border:0;border-radius:0;box-shadow:none;container-type:inline-size}
+.bw-cover:not(.bw-tv)::after{content:"";position:absolute;inset:clamp(6px,1.6vw,12px);border:4px solid #16112e;border-radius:clamp(16px,3vw,26px);pointer-events:none;z-index:6;mix-blend-mode:normal;box-shadow:0 0 0 2px rgba(255,255,255,.55)}
+.bw-cover:not(.bw-tv) .bw-stick{width:min(580px,calc(100% - clamp(44px,9vw,84px)))}
+.bw-chip{position:absolute;z-index:8;left:clamp(18px,3.6vw,30px);top:clamp(16px,3.2vw,26px);display:inline-flex;align-items:center;gap:.4rem;max-width:calc(100% - 60px);min-height:34px;padding:4px 12px;border:3px solid #16112e;border-radius:99px;background:#fff6e6;color:#16112e;font:900 11px/1.1 Inter,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;box-shadow:3px 3px 0 #16112e;cursor:pointer;transition:transform .2s cubic-bezier(.3,1.5,.5,1)}
+.bw-chip:hover,.bw-chip:focus-visible{transform:translateY(-2px) rotate(-2deg)}
+.bw-chip:active{transform:scale(.95)}
+.bw-chip span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bw-rewrap{display:none;position:absolute;z-index:25;right:clamp(10px,2.4vw,22px);top:clamp(10px,2.4vw,22px);min-height:40px;padding:6px 14px;border:3px solid #16112e;border-radius:99px;background:#ffc61a;color:#16112e;font:900 12px/1.1 Inter,system-ui,sans-serif;letter-spacing:.06em;box-shadow:3px 3px 0 #16112e;cursor:pointer}
+html.bw-on:not(.bw-reveal) .bw-host.bw-peek>.bw-rewrap{display:inline-flex;align-items:center;gap:.4rem}
+html.bw-on:not(.bw-reveal) .bw-host.bw-peek>.bw-cover{opacity:0;visibility:hidden;transform:scale(1.03);filter:blur(8px);pointer-events:none;transition:opacity .5s ease,transform .6s ease,filter .5s ease,visibility 0s .6s}
+html.bw-on:not(.bw-reveal) .bw-host.bw-peek:not(.bw-tvhost){height:auto;overflow:visible}
+.bw-host.bw-anim{transition:height .7s cubic-bezier(.3,.9,.3,1);overflow:clip!important}
+.bw-cover:not(.bw-tv) .bw-p{font-size:clamp(15px,2.3vw,18px)}
+@supports(container-type:inline-size){.bw-cover:not(.bw-tv) .bw-p{font-size:clamp(15px,3.1cqi,19px)}}
+@media (prefers-reduced-motion:reduce){.bw-host.bw-anim{transition:none}.bw-chip{transition:none}}
+</style>
+
+<script>
+(function () {
+  /* ✏️ EDIT THE WISHES HERE.  sel = which section it covers · st = cover style · the rest = the words (to/title/text …) */
+  var BW_ITEMS = [
+    { sel: '#poster', st: 'gift', minH: 440, to: 'To: Matty', title: 'Surprise!', text: "Before you unwrap the site: you are the best gift this whole crowd ever got.", from: 'From: everyone lucky enough to know you' },
+    { sel: '#about', st: 'letter', hi: 'Dear Matty,', text: "Some people walk into a room and it instantly feels warmer. You are one of them. Happy Birthday, and thank you for being exactly you.", sign: '— with love, your whole crew ♥' },
+    { sel: 'section[aria-label="Traits and kind words"]', st: 'sticky', big: "Everything good people say about someone? That's you. Happy Birthday, Matty!", notes: ['Funny ✓', 'Kind ✓', 'Legend ✓', 'Cute ✓ (100%)'] },
+    { sel: '#social .sr-screen', st: 'tv', lines: [['Happy Birthday Matty!', "Every channel is tuned to you today"], ["We're so happy you're here", 'Breaking news: the party is in progress'], ["Today's forecast", '100% cake, 0% worries']], tick: 'BREAKING NEWS ★ MATTY IS A YEAR MORE LEGENDARY ★ ALL CHANNELS CARRYING THE PARTY ★ STAY TUNED FOR CAKE ★ ' },
+    { sel: '#vibes', st: 'neon', a: 'HAPPY', b: 'BIRTHDAY', text: "Every vibe in here belongs to you today. We're lucky we get to share them." },
+    { sel: '#gallery', st: 'film', pre: 'A Matty production', title: 'Every frame, a favourite', text: 'Happy Birthday to the star of our best moments.', st2: '★ ★ ★' },
+    { sel: '#journeys', st: 'pass', f: [['Passenger', 'MATTY'], ['Gate', 'JOY'], ['From', 'Last year'], ['To', 'An even better one'], ['Seat', '1A'], ['Flight', 'HB-001']], text: 'May this trip around the sun be your best flight yet. Happy Birthday!' },
+    { sel: '#birthday', st: 'cake', title: 'Make a wish…', title2: 'Wish sent! ✨', text: "Close your eyes and tap the cake to blow the candles. We're all wishing it with you.", small: 'Tap the cake' },
+    { sel: 'section[aria-labelledby="cta-title"]', st: 'arcade', top: '★ Achievement unlocked ★', big: '+1 YEAR', text: 'Fun 100 · Kindness 100 · Cake 999. Level up complete, Player One!', lv: 'LEVEL UP!  HAPPY BIRTHDAY' },
+    { sel: '#garden', st: 'garden', title: 'Wishes grow best around you', text: 'Every flower here blooms a little brighter today. Happy Birthday, Matty.' },
+    { sel: '#cards', st: 'env', small: "You've got mail", title: 'A card from all of us', text: 'Thank you for being exactly you. Happy Birthday, Matty!' },
+    { sel: '#supporters', st: 'led', minH: 460, small: 'The crew says', title: 'MATTY! MATTY!', text: 'Your people are loud today, and so proud of you. Happy Birthday!', led: ['HAPPY BIRTHDAY MATTY ★ ', 'WE ♥ MATTY ★ ', 'CAKE FOR EVERYONE ★ '] },
+    { sel: '#guestbook', st: 'tele', lines: ['HAPPY BIRTHDAY MATTY STOP', 'NOTES FROM ALL OVER THE WORLD ON THEIR WAY STOP', 'WE LOVE HAVING YOU AROUND STOP'], stamp: 'DELIVERED<br>WITH LOVE' }
+  ];
+
+  var LABELS = { gift: 'Poster', letter: 'About', sticky: 'Traits', neon: 'Vibes', film: 'Gallery', pass: 'Journeys', cake: 'Countdown', arcade: 'Join in', garden: 'Garden', env: 'Cards', led: 'Supporters', tele: 'Guestbook' };
+  var root = document.documentElement, started = false, hosts = [], covers = [], btn = null;
+  function reduced() { return window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches; }
+  function keepBtn(ms) { // while a section animates its height, keep the footer button under the finger
+    if (!btn || reduced()) return; var y0 = btn.getBoundingClientRect().top, t0 = performance.now();
+    (function f(t) { var d = btn.getBoundingClientRect().top - y0; if (Math.abs(d) > 1) window.scrollBy(0, d); if (t - t0 < ms) requestAnimationFrame(f); })(t0);
+  }
+  function animateHost(h, from, to, mid) { // smooth height change; mid() runs between (toggles the cover class)
+    if (reduced() || Math.abs(from - to) < 4) { if (mid) mid(); return; }
+    h.classList.add('bw-anim'); h.style.height = from + 'px'; if (mid) mid(); void h.offsetHeight; h.style.height = to + 'px';
+    setTimeout(function () { h.classList.remove('bw-anim'); h.style.height = ''; }, 760);
+  }
+  function esc(s) { return String(s).replace(/[&<>]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]; }); }
+  function rep(s, n) { var o = ''; for (var i = 0; i < n; i++) o += s; return o; }
+
+  var B = {
+    gift: function (c) { return ['<i class="bw-rib v"></i><i class="bw-rib h"></i><span class="bw-bow">🎀</span>',
+      '<div class="bw-tag"><small>' + esc(c.to) + '</small><h3 class="bw-h">' + esc(c.title) + '</h3><p class="bw-p">' + esc(c.text) + '</p><small style="margin-top:.8rem">' + esc(c.from) + '</small></div>']; },
+    letter: function (c) { return ['', '<p class="bw-hand"><b>' + esc(c.hi) + '</b><span class="bw-ty-on"></span><span class="bw-ty-off" data-ty="' + esc(c.text) + '">' + esc(c.text) + '</span></p><p class="bw-sign">' + esc(c.sign) + '</p>']; },
+    sticky: function (c) { var cols = ['#ffe36e', '#ff9ec9', '#8fe3c5', '#9ad4ff'], rot = [-3, 2.5, 2, -2.5], h = '<div class="bw-notes"><div class="bw-note big" style="background:#fff2a0;--r:-1.2deg;--d:0s">' + esc(c.big) + '</div>';
+      c.notes.forEach(function (n, i) { h += '<div class="bw-note" style="background:' + cols[i % 4] + ';--r:' + rot[i % 4] + 'deg;--d:-' + (i * .7) + 's">' + esc(n) + '</div>'; }); return ['', h + '</div>']; },
+    tv: function (c) { var bars = ['#fff', '#ffd23f', '#43e0e8', '#3ddc84', '#ff4fc0', '#e63946', '#3b6fe0'].map(function (x) { return '<i style="background:' + x + '"></i>'; }).join('');
+      var L = c.lines.map(function (l, i) { return '<div class="bw-tvl" style="animation-delay:' + (i * 4) + 's">' + esc(l[0]) + '<small>' + esc(l[1]) + '</small></div>'; }).join('');
+      return ['<div class="bw-tvbars">' + bars + '</div><span class="bw-tvch">CH 29 · Birthday special</span><div class="bw-tvbody">' + L + '</div><div class="bw-tvtick"><span>' + esc(rep(c.tick, 6)) + '</span></div>', '']; },
+    neon: function (c) { return ['', '<div class="bw-neonbox"><div class="bw-nh1">' + esc(c.a) + '</div><div class="bw-nh2">' + esc(c.b) + '</div><p class="bw-p">' + esc(c.text) + '</p></div>']; },
+    film: function (c) { return ['<div class="bw-beam"></div>', '<div class="bw-film"><small>' + esc(c.pre) + '</small><h3 class="bw-h">' + esc(c.title) + '</h3><p class="bw-p">' + esc(c.text) + '</p><span class="bw-st">' + esc(c.st2) + '</span></div>']; },
+    pass: function (c) { var f = c.f.map(function (x) { return '<div><span>' + esc(x[0]) + '</span><b>' + esc(x[1]) + '</b></div>'; }).join('');
+      return ['<span class="bw-plane">✈️</span>', '<div class="bw-pass"><header><span>BOARDING PASS</span><span>✈ HAPPY BIRTHDAY</span></header><div class="bw-fields">' + f + '</div><p class="bw-p">' + esc(c.text) + '</p><div class="bw-bar"></div></div>']; },
+    cake: function (c) { return ['', '<div class="bw-cakewrap"><div class="bw-cake"><i class="bw-cdl"><b class="bw-fl"></b></i><i class="bw-cdl"><b class="bw-fl" style="animation-delay:.15s"></b></i><i class="bw-cdl"><b class="bw-fl" style="animation-delay:.3s"></b></i><div class="bw-c1"></div><div class="bw-c2"></div><div class="bw-plate"></div></div><div class="bw-cakebox"><div class="bw-t1"><h3 class="bw-h">' + esc(c.title) + '</h3><p class="bw-p">' + esc(c.text) + '</p><small>' + esc(c.small) + '</small></div><div class="bw-t2"><h3 class="bw-h">' + esc(c.title2) + '</h3><p class="bw-p">May every single one of them come true, Matty. Happy Birthday!</p></div></div></div>']; },
+    arcade: function (c) { return ['<div class="bw-grid"></div>', '<div class="bw-arc"><small>' + esc(c.top) + '</small><b class="bw-big">' + esc(c.big) + '</b><p>' + esc(c.text) + '</p><div class="bw-xp"><i></i></div><span class="bw-lv">' + esc(c.lv) + '</span></div>']; },
+    garden: function (c) { var fl = ['🌹', '🌷', '🌼', '🌸', '🌹', '🌻', '🌷'].map(function (e, i) { return '<span style="--d:-' + (i * .6) + 's">' + e + '</span>'; }).join('');
+      var pet = ''; for (var i = 0; i < 7; i++) pet += '<i class="bw-pet" style="left:' + (8 + i * 13) + '%;--d:-' + (i * 1.3) + 's">🌸</i>';
+      return ['<div class="bw-flw">' + fl + '</div>' + pet, '<div class="bw-gbox"><h3 class="bw-h">' + esc(c.title) + '</h3><p class="bw-p">' + esc(c.text) + '</p></div>']; },
+    env: function (c) { return ['', '<div class="bw-env"><div class="bw-paper"><small>' + esc(c.small) + '</small><h3 class="bw-h">' + esc(c.title) + '</h3><p class="bw-p">' + esc(c.text) + '</p></div><div class="bw-pocket"></div><span class="bw-seal">♥</span></div>']; },
+    led: function (c) { var rows = ''; [['c1', '', 'top:12px'], ['c2', 'r', 'top:64px'], ['c3', '', 'bottom:14px']].forEach(function (r, i) { rows += '<div class="bw-led ' + r[0] + ' ' + r[1] + '" style="' + r[2] + '"><span>' + esc(rep(c.led[i % c.led.length], 12)) + '</span></div>'; });
+      return [rows, '<div class="bw-ledbox"><small>' + esc(c.small) + '</small><h3 class="bw-h">' + esc(c.title) + '</h3><p class="bw-p">' + esc(c.text) + '</p></div>']; },
+    tele: function (c) { var t = c.lines.map(function (l) { return '<div class="bw-tl" data-ty="' + esc(l) + '"><span class="bw-ty-on"></span><span class="bw-ty-off">' + esc(l) + '</span></div>'; }).join('');
+      return ['', '<div class="bw-tele"><header>TELEGRAM</header>' + t + '<div style="height:44px"></div><span class="bw-stamp">' + c.stamp + '</span></div>']; }
+  };
+
+  function typeIn(cover) {
+    if (cover.__typed) return; cover.__typed = 1;
+    var els = cover.querySelectorAll('.bw-ty-off'), reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce) { els.forEach(function (o) { o.className = 'bw-ty-on'; }); return; }
+    var qi = 0;
+    function next() {
+      if (qi >= els.length) return;
+      var off = els[qi++], on = off.previousElementSibling, full = off.textContent, i = 0;
+      off.textContent = full; on.textContent = '';
+      (function tick() { i += 1; on.textContent = full.slice(0, i); off.textContent = full.slice(i); if (i < full.length) setTimeout(tick, 26); else setTimeout(next, 300); })();
+    }
+    next();
+  }
+
+  function measure() { // each section = exactly the height of its wish card (+ air), so the card always sits balanced inside its cover
+    covers.forEach(function (c) {
+      if (c.classList.contains('bw-tv')) return;
+      var st = c.querySelector('.bw-stick'); if (!st) return;
+      var h = c.__host; if (h.classList.contains('bw-peek')) return;
+      var nat = Math.max(h.scrollHeight, 0), vh = Math.max(window.innerHeight || 700, 480);
+      var need = Math.max(c.__min || 380, st.offsetHeight + 110, Math.min(nat, Math.round(vh * .85)));
+      c.__nat = nat;
+      c.__host.style.setProperty('--bw-h', need + 'px');
+      c.classList.add('bw-center'); c.classList.remove('bw-tall');
+    });
+  }
+
+  function setInert(on) {
+    hosts.forEach(function (h) {
+      if (h.classList.contains('bw-tvhost')) return;
+      Array.prototype.forEach.call(h.children, function (ch) { if (ch.classList.contains('bw-cover') || ch.classList.contains('bw-rewrap')) return; if (on) ch.setAttribute('inert', ''); else ch.removeAttribute('inert'); });
+    });
+  }
+
+  function setReveal(v) {
+    var before = btn ? btn.getBoundingClientRect().top : 0;
+    hosts.forEach(function (h) { h.classList.remove('bw-peek'); });
+    var vh = window.innerHeight || 700, plan = [];
+    if (!v) measure();
+    hosts.forEach(function (h) { if (h.classList.contains('bw-tvhost')) return; var r = h.getBoundingClientRect(); if (r.bottom > -40 && r.top < vh + 40) plan.push([h, h.offsetHeight, v ? h.scrollHeight : parseFloat(h.style.getPropertyValue('--bw-h')) || h.offsetHeight]); });
+    var toggled = false, flip = function () { if (toggled) return; toggled = true; root.classList.toggle('bw-reveal', v); };
+    plan.forEach(function (x, i) { animateHost(x[0], x[1], x[2], i === 0 ? flip : null); });
+    flip(); keepBtn(800);
+    setInert(!v);
+    if (btn) {
+      btn.setAttribute('aria-pressed', v ? 'false' : 'true');
+      btn.querySelector('.bw-tl').textContent = v ? 'Bring back the wishes' : 'Show the real site';
+      btn.querySelector('.bw-tg').textContent = v ? '💌' : '🎁';
+      var n = document.getElementById('bwLive'); if (n) n.textContent = v ? 'Birthday messages hidden. The real site is showing.' : 'Birthday messages are showing on every section.';
+      if (typeof confetti === 'function' && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+        var r = btn.getBoundingClientRect();
+        try { confetti({ particleCount: 70, spread: 80, startVelocity: 34, ticks: 170, zIndex: 100000, origin: { x: (r.left + r.width / 2) / innerWidth, y: (r.top + r.height / 2) / innerHeight } }); } catch (e) { }
+      }
+    }
+    if (btn) { var after = btn.getBoundingClientRect().top; if (Math.abs(after - before) > 1) window.scrollTo({ top: window.pageYOffset + (after - before), behavior: 'instant' }); } // the page height changes: keep the button under the finger
+  }
+
+  function start() {
+    if (started || !root.classList.contains('bday-mode')) return;
+    var any = false;
+    try { var fl = document.createElement('link'); fl.rel = 'stylesheet'; fl.href = 'https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Press+Start+2P&family=Newsreader:ital,wght@1,500&display=swap'; document.head.appendChild(fl); } catch (e) { }
+    var io = ('IntersectionObserver' in window) ? new IntersectionObserver(function (es) {
+      es.forEach(function (e) { e.target.classList.toggle('bw-live', e.isIntersecting); if (e.isIntersecting) typeIn(e.target); });
+    }, { rootMargin: '120px' }) : null;
+    BW_ITEMS.forEach(function (c) {
+      var host = document.querySelector(c.sel); if (!host || host.__bw) return;
+      host.__bw = 1; any = true;
+      var parts = B[c.st](c), cv = document.createElement('div');
+      cv.className = 'bw-cover bw-s-' + c.st + (c.st === 'tv' ? ' bw-tv' : '');
+      cv.setAttribute('role', 'region');
+      var txt = (c.title || c.hi || c.big || (c.lines && (c.lines[0].join ? c.lines[0].join(' ') : c.lines[0])) || '') + ' ' + (c.text || '');
+      cv.setAttribute('aria-label', 'Birthday message for Matty: ' + txt.replace(/\s+/g, ' ').trim());
+      cv.innerHTML = '<div class="bw-bg" aria-hidden="true">' + parts[0] + '</div>' + (parts[1] ? '<div class="bw-stick" aria-hidden="true">' + parts[1] + '</div>' : '');
+      host.classList.add('bw-host'); if (c.st === 'tv') host.classList.add('bw-tvhost');
+      if (c.st !== 'tv') {
+        var lab = LABELS[c.st] || 'section', chip = document.createElement('button'); chip.type = 'button'; chip.className = 'bw-chip';
+        chip.innerHTML = '<span aria-hidden="true">👀</span><span>Peek: ' + lab + '</span>'; chip.setAttribute('aria-label', 'Peek at the real ' + lab + ' section');
+        cv.appendChild(chip);
+        var rw = document.createElement('button'); rw.type = 'button'; rw.className = 'bw-rewrap'; rw.innerHTML = '<span aria-hidden="true">🎁</span><span>Wrap it again</span>'; rw.setAttribute('aria-label', 'Cover the ' + lab + ' section with the birthday message again');
+        host.appendChild(rw);
+        (function (h, cvr) {
+          function peek(on) {
+            var from = h.offsetHeight, to = on ? h.scrollHeight : (function () { h.classList.remove('bw-peek'); measure(); var v = parseFloat(h.style.getPropertyValue('--bw-h')) || from; h.classList.add('bw-peek'); return v; })();
+            animateHost(h, from, to, function () { h.classList.toggle('bw-peek', on); });
+            Array.prototype.forEach.call(h.children, function (ch) { if (ch === cvr || ch.classList.contains('bw-rewrap')) return; if (on) ch.removeAttribute('inert'); else ch.setAttribute('inert', ''); });
+            if (on) { var t = h.getBoundingClientRect().top; if (t < 0 || t > 200) window.scrollTo({ top: window.pageYOffset + t - 80, behavior: reduced() ? 'auto' : 'smooth' }); }
+          }
+          chip.addEventListener('click', function () { peek(true); });
+          rw.addEventListener('click', function () { peek(false); });
+        })(host, cv);
+      }
+      if (getComputedStyle(host).position === 'static') host.style.position = 'relative';
+      host.insertBefore(cv, host.firstChild);
+      cv.__host = host; cv.__min = c.minH || 0; hosts.push(host); covers.push(cv);
+      if (io) io.observe(cv); else cv.classList.add('bw-live');
+      var cake = cv.querySelector('.bw-cake');
+      if (cake) cake.addEventListener('click', function () {
+        cake.classList.toggle('is-out');
+        if (cake.classList.contains('is-out') && typeof confetti === 'function') { try { var r = cake.getBoundingClientRect(); confetti({ particleCount: 60, spread: 90, startVelocity: 28, ticks: 150, zIndex: 100000, origin: { x: (r.left + r.width / 2) / innerWidth, y: r.top / innerHeight } }); } catch (e) { } }
+      });
+    });
+    if (!any) return;
+    started = true;
+    root.classList.add('bw-on');
+    // the toggle button — at the very end of the page, inside the footer, birthday theme only
+    var foot = document.querySelector('.site-footer');
+    if (foot) {
+      btn = document.createElement('button'); btn.type = 'button'; btn.className = 'btn-chunky bw-toggle'; btn.setAttribute('aria-pressed', 'true');
+      btn.innerHTML = '<span class="bw-tg" aria-hidden="true">🎁</span><span class="bw-tl">Show the real site</span>';
+      var note = document.createElement('span'); note.id = 'bwLive'; note.className = 'bw-live-note'; note.setAttribute('role', 'status'); note.setAttribute('aria-live', 'polite');
+      var anchor = foot.querySelector('.wn-open');
+      if (anchor) { foot.insertBefore(btn, anchor); foot.insertBefore(note, anchor); } else { foot.appendChild(btn); foot.appendChild(note); }
+      btn.addEventListener('click', function () { setReveal(!root.classList.contains('bw-reveal')); });
+    }
+    setInert(true);
+    measure();
+    window.addEventListener('resize', measure);
+    window.addEventListener('load', measure);
+    if ('ResizeObserver' in window) { var ro = new ResizeObserver(function () { clearTimeout(start._t); start._t = setTimeout(measure, 120); }); hosts.forEach(function (h) { ro.observe(h); }); covers.forEach(function (c) { var s = c.querySelector('.bw-stick'); if (s) ro.observe(s); }); }
+    setTimeout(measure, 1500); setTimeout(measure, 4000);
+  }
+
+  function boot() { start(); if (!started) { try { new MutationObserver(function (m, o) { if (root.classList.contains('bday-mode')) { o.disconnect(); setTimeout(start, 50); } }).observe(root, { attributes: true, attributeFilter: ['class'] }); } catch (e) { } } }
+  if (document.readyState === 'complete') setTimeout(boot, 200); else window.addEventListener('load', function () { setTimeout(boot, 200); });
+})();
+</script>
+
+<!-- =====================================================================================
+     🎂 BIRTHDAY STYLE — unlocked by typing the secret code (BDAY_UNLOCK.code, default 2020) on the TV tuner.
+     Adds a third style to the 🎨 theme button for BDAY_UNLOCK.days days (default 5) and shows a ONE-TIME window about it.
+     Choosing it turns the whole birthday theme on (page reloads once); choosing Matty/Garden turns it off again.
+     ✏️ Settings live in BDAY_UNLOCK in the main script. Test helpers in the browser console:  MattyBdayStyle.reset()  ·  MattyBdayStyle.unlock()
+     ===================================================================================== -->
+<style id="bws-css">
+.th-style.bws-btn{grid-column:1/-1}
+.bws-prev{background:radial-gradient(circle,#fff 2px,transparent 3px) 0 0/16px 16px,linear-gradient(100deg,#ff7eb6,#ffc61a)}
+.bws-prev::before{content:"HAPPY BIRTHDAY";position:absolute;left:8%;right:8%;top:32%;height:34%;display:grid;place-items:center;border-radius:99px;background:#fff6e6;border:2.5px solid #16112e;box-shadow:0 3px 0 #16112e;font:900 9px/1 Inter,system-ui,sans-serif;letter-spacing:.2em;color:#16112e}
+.bws-new{position:absolute;top:-9px;right:10px;background:#e63946;color:#fff;border:2px solid #16112e;border-radius:99px;padding:2px 8px;font:900 9px/1.2 Inter,system-ui,sans-serif;letter-spacing:.14em}
+.bws-back{position:fixed;inset:0;z-index:200100;display:grid;place-items:center;padding:16px;background:rgba(14,9,36,.72);opacity:0;visibility:hidden;transition:opacity .35s,visibility 0s .35s}
+.bws-back.is-open{opacity:1;visibility:visible;transition:opacity .35s}
+.bws-card{position:relative;width:min(440px,100%);background:#fff6e6;color:#16112e;border:4px solid #16112e;border-radius:26px;box-shadow:8px 8px 0 #16112e;padding:30px 22px 20px;text-align:center;font-family:Inter,system-ui,sans-serif;background-image:radial-gradient(circle,#ffd3e8 2.5px,transparent 3.5px);background-size:30px 30px;transform:scale(.85) rotate(-2deg);transition:transform .5s cubic-bezier(.3,1.5,.5,1)}
+.bws-back.is-open .bws-card{transform:none}
+.bws-emo{font-size:60px;line-height:1;animation:bwBobS 1.8s ease-in-out infinite}
+.bws-tag{display:inline-block;margin:.6rem 0 .2rem;background:#e63946;color:#fff;border:2px solid #16112e;border-radius:99px;padding:3px 12px;font:900 11px/1.3 Inter,system-ui,sans-serif;letter-spacing:.2em}
+.bws-card h2{margin:.2rem 0 .5rem;font:400 clamp(28px,7vw,38px)/1.05 'Abril Fatface',Georgia,serif;color:#16112e}
+.bws-card p{margin:0;font-weight:600;font-size:16px;line-height:1.5;background:rgba(255,246,230,.92);border-radius:12px;padding:4px 6px}
+.bws-btns{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:18px}
+.bws-btns button{font:900 14px/1 Inter,system-ui,sans-serif;padding:14px 20px;border:3px solid #16112e;border-radius:99px;cursor:pointer;color:#16112e;box-shadow:0 4px 0 #16112e;min-height:48px}
+.bws-btns .go{background:#ffc61a}.bws-btns .no{background:#fff}
+.bws-btns button:active{transform:translateY(3px);box-shadow:0 1px 0 #16112e}
+.bws-once{display:block;margin-top:12px;font:700 11px/1.3 Inter,system-ui,sans-serif;color:#5a4b78;letter-spacing:.04em}
+.bws-x{position:absolute;top:-14px;right:-8px;width:44px;height:44px;border-radius:50%;border:3px solid #16112e;background:#fff;color:#16112e;font:900 16px/1 Inter,sans-serif;cursor:pointer;box-shadow:0 3px 0 #16112e}
+@media (prefers-reduced-motion:reduce){.bws-card,.bws-emo{transition:none;animation:none}}
+</style>
+<script>
+(function () {
+  var API = window.MattyBdayStyle; if (!API) return;
+  var sw = document.getElementById('th-styles'), sheet = document.getElementById('th-sheet'), btn = null, back = null, lastFocus = null;
+  function days(ms) { return Math.max(1, Math.ceil(ms / 864e5)); }
+  function syncBtn() {
+    if (!sw) return;
+    var left = API.left(), has = left > 0;
+    if (!has) { if (btn) { btn.remove(); btn = null; } return; }
+    if (!btn) {
+      btn = document.createElement('button'); btn.type = 'button'; btn.className = 'th-style bws-btn'; btn.setAttribute('role', 'radio'); btn.setAttribute('data-style', 'birthday');
+      btn.innerHTML = '<span class="bws-new">NEW · <span class="bws-d"></span></span><span class="th-prev bws-prev" aria-hidden="true"></span><b>Birthday style 🎂</b><small>Every section sends Matty a wish</small>';
+      sw.appendChild(btn);
+    }
+    btn.querySelector('.bws-d').textContent = days(left) + (days(left) === 1 ? ' DAY LEFT' : ' DAYS LEFT');
+    var on = API.on();
+    function setC(el, v) { if (el.getAttribute('aria-checked') !== v) el.setAttribute('aria-checked', v); } // only write when it changes (otherwise the observer below would loop)
+    setC(btn, String(on));
+    if (on) sw.querySelectorAll('.th-style').forEach(function (b) { if (b !== btn) setC(b, 'false'); });
+  }
+  API.refresh = syncBtn;
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('.th-style'); if (!b) return;
+    var s = b.getAttribute('data-style');
+    if (s === 'birthday') { e.preventDefault(); e.stopPropagation(); if (!API.on()) { API.set(true); location.reload(); } return; }
+    if ((s === 'matty' || s === 'garden') && API.on()) { API.set(false); setTimeout(function () { location.reload(); }, 90); } // the picker's own handler saves the style first
+  }, true);
+  if (sw && 'MutationObserver' in window) new MutationObserver(function () { if (API.on()) syncBtn(); }).observe(sw, { attributes: true, attributeFilter: ['aria-checked'], subtree: true });
+
+  function close() { if (!back) return; back.classList.remove('is-open'); document.documentElement.classList.remove('wn-lock'); try { localStorage.setItem('matty-bday-unlock-seen', '1'); } catch (e) { } if (lastFocus && lastFocus.focus) { try { lastFocus.focus({ preventScroll: true }); } catch (e) { } } }
+  API.announce = function () {
+    try { if (localStorage.getItem('matty-bday-unlock-seen') === '1') return; } catch (e) { }
+    syncBtn();
+    if (!back) {
+      back = document.createElement('div'); back.className = 'bws-back'; back.setAttribute('role', 'dialog'); back.setAttribute('aria-modal', 'true'); back.setAttribute('aria-labelledby', 'bwsT');
+      back.innerHTML = '<div class="bws-card"><button type="button" class="bws-x" aria-label="Close">✕</button><div class="bws-emo" aria-hidden="true">🎂</div><span class="bws-tag">NEW STYLE</span><h2 id="bwsT">A brand-new style just landed!</h2>'
+        + '<p>The <b>Birthday style</b> was added to the 🎨 theme button: every part of the site wraps a little birthday wish for Matty. It stays for <b>' + API.cfg.days + ' days</b>, so go and try it before it flies away!</p>'
+        + '<div class="bws-btns"><button type="button" class="go">Try it now 🎉</button><button type="button" class="no">Maybe later</button></div><span class="bws-once">You will only see this window once.</span></div>';
+      document.body.appendChild(back);
+      back.addEventListener('click', function (e) {
+        if (e.target === back || e.target.closest('.bws-x') || e.target.closest('.no')) close();
+        else if (e.target.closest('.go')) { close(); API.set(true); location.reload(); }
+      });
+      document.addEventListener('keydown', function (e) {
+        if (!back.classList.contains('is-open')) return;
+        if (e.key === 'Escape') close();
+        else if (e.key === 'Tab') { var f = back.querySelectorAll('button'), a = document.activeElement; if (e.shiftKey && a === f[0]) { e.preventDefault(); f[f.length - 1].focus(); } else if (!e.shiftKey && a === f[f.length - 1]) { e.preventDefault(); f[0].focus(); } }
+      });
+    }
+    lastFocus = document.activeElement;
+    setTimeout(function () { back.classList.add('is-open'); document.documentElement.classList.add('wn-lock'); var g = back.querySelector('.go'); if (g) g.focus({ preventScroll: true }); }, 250);
+  };
+  syncBtn();
+})();
+</script>
 </body>
 </html>
