@@ -3806,8 +3806,8 @@
             <div class="text-center mb-14 md:mb-20 relative" data-aos="zoom-out">
                 <svg class="spark" style="left:8%;top:-6px" viewBox="0 0 100 100" aria-hidden="true"><use href="#spark"/></svg>
                 <svg class="spark" style="right:10%;top:10px;animation-delay:.7s" viewBox="0 0 100 100" aria-hidden="true"><use href="#spark"/></svg>
-                <h2 id="gallery-title" class="stack-title st-lg">Best Moments</h2>
-                <p class="mt-10 font-extrabold text-xs md:text-sm tracking-[0.3em] uppercase opacity-70">Tap any photo for a closer look ✨</p>
+                <h2 id="gallery-title" class="stack-title st-lg">Random Choices</h2>
+                <p class="mt-10 font-extrabold text-xs md:text-sm tracking-[0.3em] uppercase opacity-70">A fresh five every visit · tap any photo for a closer look ✨</p>
             </div>
 
             <!-- ✏️ EDIT: gallery photos live in the GALLERY list near the top of the <script> at the bottom of this file -->
@@ -4414,11 +4414,12 @@
 
     <script>
         /* =========================================================
-           ✏️ BEST MOMENTS — the photo wall. Put new photos in the images/ folder and
-           add/remove lines here. title + desc show on the photo and in the full-screen view.
+           ✏️ RANDOM CHOICES — the photo wall. GALLERY_POOL is every photo it can pick from (add/remove lines
+           here). Each visit shows 5 of them, picked at random, with the fixed titles + descriptions in GALLERY_TEXT
+           (general lines about Matty, so they fit any photo). Titles/descriptions show on the photo and in the full-screen view.
            Each photo keeps its OWN natural proportions (no forced cropping), so any size works.
            ========================================================= */
-        const GALLERY = [
+        const GALLERY_POOL = [
             // ✏️ w / h = the photo's real pixel size (any ratio is fine — photos are
             // never cropped). Giving the real numbers here is what stops the page from
             // jumping while a photo loads on mobile; if you skip w/h a safe guess is used.
@@ -4435,6 +4436,21 @@
             { url: 'images/shopping.jpg',      title: 'Shopping Spree',  desc: 'Retail therapy, elite style.',                   w: 1080, h: 1350 },
             { url: 'images/snipeTime.jpg',     title: 'Snipe Time',      desc: 'Locked in, one shot at a time.',                 w: 1600, h: 900 }
         ];
+
+        /* ✏️ the 5 fixed titles + descriptions (slot 1…5). Same words whichever photo lands in the slot — all about Matty. */
+        const GALLERY_TEXT = [
+            { title: 'Matty',          desc: 'The one and only. Always up to something good.' },
+            { title: 'Pure Vibes',     desc: 'Wherever he goes, the mood gets better.' },
+            { title: 'Elite Energy',   desc: 'Calm, confident and impossible to ignore.' },
+            { title: 'Little Moments', desc: 'The small things are always more fun with him.' },
+            { title: 'Our Matty',      desc: 'Loved by everyone lucky enough to know him.' }
+        ];
+        /* 🎲 5 random photos from the pool on every visit (Fisher–Yates), each wearing its slot's fixed text */
+        const GALLERY = (() => {
+            const a = GALLERY_POOL.slice();
+            for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+            return a.slice(0, GALLERY_TEXT.length).map((p, i) => Object.assign({}, p, GALLERY_TEXT[i]));
+        })();
 
         /* =========================================================
            ✏️ CHARACTER SPOTLIGHT — one entry per character cutout (key
@@ -9524,7 +9540,7 @@ html.bw-on:not(.bw-reveal) .bw-host.bw-peek:not(.bw-tvhost){height:auto;overflow
     { sel: 'section[aria-label="Traits and kind words"]', st: 'sticky', big: "Everything good people say about someone? That's you. Happy Birthday, Matty!", notes: ['Funny ✓', 'Kind ✓', 'Legend ✓', 'Cute ✓ (100%)'] },
     { sel: '#social .sr-screen', st: 'tv', lines: [['Happy Birthday Matty!', "Every channel is tuned to you today"], ["We're so happy you're here", 'Breaking news: the party is in progress'], ["Today's forecast", '100% cake, 0% worries']], tick: 'BREAKING NEWS ★ MATTY IS A YEAR MORE LEGENDARY ★ ALL CHANNELS CARRYING THE PARTY ★ STAY TUNED FOR CAKE ★ ' },
     { sel: '#vibes', st: 'neon', a: 'HAPPY', b: 'BIRTHDAY', text: "Every vibe in here belongs to you today. We're lucky we get to share them." },
-    { sel: '#gallery', st: 'film', pre: 'A Matty production', title: 'Every frame, a favourite', text: 'Happy Birthday to the star of our best moments.', st2: '★ ★ ★' },
+    { sel: '#gallery', st: 'film', pre: 'A Matty production', title: 'Every frame, a favourite', text: 'Happy Birthday to the star of every frame.', st2: '★ ★ ★' },
     { sel: '#journeys', st: 'pass', f: [['Passenger', 'MATTY'], ['Gate', 'JOY'], ['From', 'Last year'], ['To', 'An even better one'], ['Seat', '1A'], ['Flight', 'HB-001']], text: 'May this trip around the sun be your best flight yet. Happy Birthday!' },
     { sel: '#birthday', st: 'cake', title: 'Make a wish…', title2: 'Wish sent! ✨', text: "Close your eyes and tap the cake to blow the candles. We're all wishing it with you.", small: 'Tap the cake' },
     { sel: 'section[aria-labelledby="cta-title"]', st: 'arcade', top: '★ Achievement unlocked ★', big: '+1 YEAR', text: 'Fun 100 · Kindness 100 · Cake 999. Level up complete, Player One!', lv: 'LEVEL UP!  HAPPY BIRTHDAY' },
