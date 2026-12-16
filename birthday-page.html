@@ -443,8 +443,8 @@ h2.big,.gz-name,.gz-head h1,.gate h1{text-wrap:balance;overflow-wrap:break-word}
 .ws-sl.on{opacity:1}
 .ws-sl img,.ws-sl video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:sepia(.75) contrast(1.1) brightness(.62) saturate(.9);transform:scale(1.04)}
 .ws-sl img{animation:wsKen 14s ease-in-out forwards}
-.ws-iv{position:absolute;inset:0;z-index:2;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1s ease;filter:sepia(.55) contrast(1.08) saturate(.95);background:#120a05;pointer-events:none}
-.ws.iv .ws-iv{opacity:1}
+.ws-iv{position:absolute;inset:0;z-index:2;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.14);filter:sepia(.7) contrast(1.05) saturate(.9) blur(9px) brightness(1.25);background:#120a05;pointer-events:none;transition:opacity 2.4s cubic-bezier(.45,0,.25,1),transform 2.8s cubic-bezier(.2,.6,.2,1),filter 2.4s ease}
+.ws.iv .ws-iv{opacity:1;transform:scale(1);filter:sepia(.55) contrast(1.08) saturate(.95) blur(0) brightness(1);transition:opacity .9s ease,transform .9s ease,filter .9s ease}
 .ws.iv .ws-idle{display:none}
 @keyframes wsKen{from{transform:scale(1.04) translate(0,0)}to{transform:scale(1.2) translate(-2.5%,-2%)}}
 .ws::before{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;background:radial-gradient(120% 100% at 50% 50%,transparent 45%,#000a),linear-gradient(100deg,#ff7a1f44,transparent 35%),linear-gradient(280deg,#ff3a6a2a,transparent 30%)}
@@ -703,7 +703,7 @@ const CONFIG = {
     ]
   },
   voices: [                       // 6 · voice notes. file = name of the audio file in birthday/voices/ WITHOUT extension (mp3 / m4a / ogg / wav). Missing file = demo chime
-    { from: 'Nef', file: 'nef', len: 15, note: 'a few words from the heart' }   // ✏️ set len = real length in seconds
+    { from: 'Nef', file: 'nef', len: 15, note: 'a few words from the heart' }   // ✏️ len is only used for the demo chime — with a real file the whole recording plays and its true length is read from the file
   ],
   clippings: [                    // 7 · what people say about him (newspaper cut-outs). Empty ones are skipped automatically.
     { q: 'The cutesiest one ever', by: 'someone who love him' },
@@ -1231,10 +1231,10 @@ function wsBgStop(){ wsBgOn = false; clearTimeout(wsBgT); $$('#wsBg video').forE
 /* the opening clip (birthday/special/scrolling.*): plays in the box for the first 7 s, then fades away */
 const wsIvEl = C.introSrc ? (C.introVid ? document.createElement('video') : new Image()) : null; let wsIvShown = false;
 if (wsIvEl){ wsIvEl.className = 'ws-iv'; wsIvEl.setAttribute('aria-hidden', 'true'); wsIvEl.src = C.introSrc; if (C.introVid){ wsIvEl.muted = true; wsIvEl.loop = true; wsIvEl.playsInline = true; wsIvEl.setAttribute('playsinline', ''); wsIvEl.preload = 'auto'; } else wsIvEl.alt = ''; wsEl.insertBefore(wsIvEl, $('#wsBl').nextSibling); }
-function wsIv(pos){ if (!wsIvEl) return; const want = pos < wsIntro && pos >= 0 && !wsEl.classList.contains('end');
+function wsIv(pos){ if (!wsIvEl) return; const live = pos < wsIntro && pos >= 0 && !wsEl.classList.contains('end'), want = live && pos < wsIntro - 1.8;   // starts dissolving 1.8 s BEFORE the words begin, so the clip melts into the photos instead of cutting
   if (want && !wsIvShown && C.introVid){ try { const d = wsIvEl.duration; wsIvEl.currentTime = isFinite(d) && d > 0 ? pos % d : 0; } catch (e) {} }
   wsIvShown = want; wsEl.classList.toggle('iv', want);
-  if (C.introVid){ if (want && vsOn) wsIvEl.play().catch(() => {}); else wsIvEl.pause(); } }
+  if (C.introVid){ if (live && vsOn) wsIvEl.play().catch(() => {}); else if (!live || !vsOn) wsIvEl.pause(); } }
 /* balloons: a few at first, more and more as the song builds; tap to pop */
 const wsBl = $('#wsBl'); let wsNextBl = 0, wsBurst = false;
 const BL_COL = ['#d9534f', '#e8a24a', '#f1c9a0', '#6fa8a0', '#c9a24b', '#b8527a', '#7e9bd0'];
@@ -1296,12 +1296,16 @@ const vcG = $('#vcG'); let curV = null;
 function chime(){ try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); [523, 659, 784, 1047].forEach((f, i) => { const o = actx.createOscillator(), g = actx.createGain(); o.frequency.value = f; o.type = 'sine'; o.connect(g); g.connect(actx.destination); const t0 = actx.currentTime + i * .16; g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(.12, t0 + .02); g.gain.exponentialRampToValueAtTime(.001, t0 + .5); o.start(t0); o.stop(t0 + .55); }); } catch (e) {} }
 C.voices.forEach((v, i) => { const c = document.createElement('div'); c.className = 'vcard';
   const bars = Array.from({ length: 28 }, (_, k) => `<i style="height:${20 + Math.abs(Math.sin(k * 1.7 + i)) * 70}%"></i>`).join('');
-  c.innerHTML = `<h3>${esc(v.from)}</h3><small>${esc(v.note).toUpperCase()} · ${v.len}s</small><div class="pl2"><button class="pb" aria-label="Play voice note from ${esc(v.from)}">▶</button><div class="wf" aria-hidden="true">${bars}</div><span class="tm">0:${String(v.len).padStart(2, '0')}</span></div>`;
-  const pb = $('.pb', c), wf = $$('.wf i', c), tm = $('.tm', c); let aud = null, tmr = 0, t0 = 0;
-  const stop = () => { clearInterval(tmr); pb.textContent = '▶'; wf.forEach(x => x.classList.remove('on')); tm.textContent = '0:' + String(v.len).padStart(2, '0'); if (aud) { aud.pause(); aud.currentTime = 0; } if (curV === stop) curV = null; duck('voice', false); };
+  c.innerHTML = `<h3>${esc(v.from)}</h3><small>${esc(v.note).toUpperCase()} · ${Math.floor(v.len / 60)}:${String(v.len % 60).padStart(2, '0')}</small><div class="pl2"><button class="pb" aria-label="Play voice note from ${esc(v.from)}">▶</button><div class="wf" aria-hidden="true">${bars}</div><span class="tm">${Math.floor(v.len / 60)}:${String(v.len % 60).padStart(2, '0')}</span></div>`;
+  const pb = $('.pb', c), wf = $$('.wf i', c), tm = $('.tm', c), sm = $('small', c); let aud = null, tmr = 0, t0 = 0;
+  const fmt = n => { n = Math.max(0, Math.round(n)); return Math.floor(n / 60) + ':' + String(n % 60).padStart(2, '0'); };
+  const realLen = () => (aud && isFinite(aud.duration) && aud.duration > 0) ? aud.duration : v.len;   // the FILE decides how long it plays — never a fixed cap
+  const label = () => { const L = realLen(); tm.textContent = fmt(L); sm.textContent = String(v.note).toUpperCase() + ' · ' + fmt(L); };
+  if (v.src){ aud = new Audio(); aud.preload = 'metadata'; aud.src = v.src; aud.addEventListener('loadedmetadata', label); aud.addEventListener('durationchange', label); }
+  const stop = () => { clearInterval(tmr); pb.textContent = '▶'; wf.forEach(x => x.classList.remove('on')); label(); if (aud) { aud.pause(); try { aud.currentTime = 0; } catch (e) {} } if (curV === stop) curV = null; duck('voice', false); };
   pb.onclick = () => { if (curV === stop) { stop(); return; } if (curV) curV(); curV = stop; pb.textContent = '❚❚'; duck('voice', true);
-    if (v.src) { aud = aud || new Audio(v.src); aud.onended = stop; aud.onerror = () => { chime(); }; aud.play().catch(() => chime()); } else chime();
-    t0 = Date.now(); tmr = setInterval(() => { const e = (Date.now() - t0) / 1000, p = Math.min(1, e / v.len); wf.forEach((x, k) => x.classList.toggle('on', k / wf.length < p)); tm.textContent = '0:' + String(Math.max(0, Math.ceil(v.len - e))).padStart(2, '0'); if (p >= 1) stop(); }, 200); };
+    if (v.src) { aud.onended = stop; aud.onerror = () => { chime(); }; aud.play().catch(() => chime()); } else chime();
+    t0 = Date.now(); tmr = setInterval(() => { const L = realLen(), e = (aud && v.src && aud.currentTime > 0) ? aud.currentTime : (Date.now() - t0) / 1000, p = Math.min(1, e / L); wf.forEach((x, k) => x.classList.toggle('on', k / wf.length < p)); tm.textContent = fmt(L - e); if (!v.src && p >= 1) stop(); }, 200); };
   vcG.append(c); });
 $('#vcNote').textContent = C.voices.some(v => v.src) ? '' : '✏️ SAMPLE: NO AUDIO FILES FOUND — THE PLAY BUTTONS ONLY RING A DEMO CHIME. PUT FILES IN birthday/voices/ (SEE birthday/README.md).';
 
