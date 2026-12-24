@@ -152,3 +152,4 @@ Each message in `CONFIG.telegrams` can carry a GIF: set `gif: 'name'` and upload
 - The page's **"Go to the main site"** button returns to `index.html?birthday=1&nobday=1` (the real site in its birthday theme).
 - Files that must be in the repo root: `index.html`, `birthday-page.html` (+ the `birthday/` folder). Change the page name or date at the top of `index.html` (`window.BDAY_PAGE`).
 - The 🛠 SAMPLE TOOLS pill is hidden for visitors; open the page with `?dev=1` (or `?map=1`) to see it.
+- (Dec 24) TV codes now: **2020** = birthday style (5 days) · **2001** = this page · **2600** = a separate secret video (`videos/secret-2600.mp4`, not this page). The site-album card (5 taps on the MATTY logo) lists them on its back.
