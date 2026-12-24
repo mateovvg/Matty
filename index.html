@@ -5499,15 +5499,16 @@
                 async discoverChars() {
                     const builtin = () => Object.keys(CHAR_DATA).map((k) => ({ key: k, img: CHAR_DATA[k].img, label: CARD_CHAR_LABELS[k] || k }));
                     let names = null;
-                    try { if (CARD_CHAR_AUTO && window.MattyGH) names = await window.MattyGH.list(CARD_CHAR_DIR.replace(/\/$/, ''), 5 * 60e3); } catch (e) {}   // new pictures show up within ~5 min
+                    try { if (CARD_CHAR_AUTO && window.MattyGH) names = await window.MattyGH.list(CARD_CHAR_DIR.replace(/\/$/, ''), 5 * 60e3); } catch (e) {}
+                    if (CARD_CHAR_AUTO && !(names && names.length)) { try { names = await charProbe(); } catch (e) {} }   // no GitHub list → try 1.webp, 2.webp … by number   // new pictures show up within ~5 min
                     const baseOf = (p) => String(p).split('/').pop().replace(/\.[a-z0-9]+$/i, '').toLowerCase();
                     const skip = new Set(CARD_CHAR_IGNORE.map((x) => String(x).toLowerCase())), known = {};
                     Object.keys(CHAR_DATA).forEach((k) => { known[k === 'lean' ? 'char-lean' : baseOf(CHAR_DATA[k].img)] = k; });
-                    const pri = { png: 0, webp: 1, avif: 2, gif: 3, svg: 4, jpg: 5, jpeg: 5 }, best = {};
+                    const pri = { webp: 0, png: 1, avif: 2, gif: 3, svg: 4, jpg: 5, jpeg: 5 }, best = {};
                     (names || []).forEach((n) => {
                         const m = n.match(/^(.*)\.([a-z0-9]+)$/i); if (!m) return;
                         const b = m[1].toLowerCase(), e = m[2].toLowerCase(); if (skip.has(b)) return;
-                        if (!best[b] || (pri[e] ?? 9) < (pri[best[b].e] ?? 9)) best[b] = { n, e, raw: m[1] };   // same name in two formats → one character (png first)
+                        if (!best[b] || (pri[e] ?? 9) < (pri[best[b].e] ?? 9)) best[b] = { n, e, raw: m[1] };   // same name in two formats → one character (webp first)
                     });
                     const out = [];
                     Object.keys(best).sort((x, y) => x.localeCompare(y, undefined, { numeric: true })).forEach((b) => {
@@ -6656,10 +6657,30 @@
            so every game looks different. The 8 built-in pictures above are only the fallback (GitHub unreachable, or fewer than 8 pictures in the folder).
            MEM_IGNORE = file names (without extension) in that folder that are NOT characters. */
         const MEM_DIR = 'images/characters/', MEM_IGNORE = ['matty-poster', 'matty-cutout', 'matty-gazette'], MEM_PAIRS = 8;
+        /* 🔢 NO-NAMES FALLBACK: if GitHub's file list can't be read (rate limit, offline, local preview) the site simply tries 1.webp, 2.webp, 3.webp … (then 1.png, 2.png …)
+           in images/characters/ and uses whatever exists. It stops after 3 missing numbers in a row. So pictures named by numbers work everywhere, with no code and no names to register. */
+        let charProbeP = null;
+        function charProbe() {
+            if (charProbeP) return charProbeP;
+            const has = (src) => new Promise((ok) => { const im = new Image(), t = setTimeout(() => ok(false), 4000); im.onload = () => { clearTimeout(t); ok(true); }; im.onerror = () => { clearTimeout(t); ok(false); }; im.src = src; });
+            charProbeP = (async () => {
+                const out = []; let miss = 0;
+                for (let n = 1; n <= 80 && miss < 3; n += 6) {   // 6 numbers at a time, both formats
+                    const row = []; for (let k = n; k < n + 6; k++) row.push(k);
+                    const res = await Promise.all(row.map(async (k) => (await has('images/characters/' + k + '.webp')) ? k + '.webp' : ((await has('images/characters/' + k + '.png')) ? k + '.png' : null)));
+                    for (const r of res) { if (r) { out.push(r); miss = 0; } else miss++; if (miss >= 3) break; }
+                }
+                return out;
+            })();
+            return charProbeP;
+        }
+        /* same picture in two formats (1.png + 1.webp) counts once, and WEBP wins (it is much smaller) */
+        const webpFirst = (names) => (names || []).slice().sort((x, y) => (/\.webp$/i.test(y) ? 1 : 0) - (/\.webp$/i.test(x) ? 1 : 0));
         let memPoolP = null;
         function memPool() {   // list of {n, src} (same picture in two formats counts once); remembered by the page, refreshed about every 5 min
             if (memPoolP) return memPoolP;
-            memPoolP = Promise.resolve().then(() => (window.MattyGH ? window.MattyGH.list(MEM_DIR.replace(/\/$/, ''), 5 * 60e3) : null)).catch(() => null).then((names) => {
+            memPoolP = Promise.resolve().then(() => (window.MattyGH ? window.MattyGH.list(MEM_DIR.replace(/\/$/, ''), 5 * 60e3) : null)).catch(() => null).then((names) => ((names && names.length) ? names : charProbe())).then((names) => {
+                names = webpFirst(names);
                 const skip = new Set(MEM_IGNORE), seen = {}, out = [];
                 (names || []).forEach((n) => { const m = String(n).match(/^(.*)\.([a-z0-9]+)$/i); if (!m) return; const b = m[1].toLowerCase(); if (skip.has(b) || seen[b]) return; seen[b] = 1; out.push({ n: m[1].replace(/^char[-_ ]*/i, '').replace(/[-_]+/g, ' ').trim() || 'Matty', src: MEM_DIR + encodeURIComponent(n) }); });
                 setTimeout(() => { memPoolP = null; }, 5 * 60e3);
