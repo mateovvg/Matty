@@ -18,7 +18,7 @@ Visual identity: purple checkerboard wall, pink floor, chunky stacked-shadow typ
 - **VIP Supporters** — circular photo cards, each with its own visual theme; cards can be **dragged to reorder**, and whoever sits in the first slot becomes the big featured card; **Nef**'s card plays "Everything Is Awesome" on tap
 - **7 character cutouts** placed around the page, each interacting with a real element. Tap one to blow it up into a spotlight with a speech bubble; tap anywhere to close
 - **Per-character effects**: every character has its own confetti style and synthesised sound (party poppers, golden stars, camera flash, champagne bubbles, peeking eyes, arcade pixels, falling hearts)
-- **Easter egg**: tap the **MATTY** logo 5 times quickly to trigger a "Matty Party" that plays every character's effect in sequence
+- **Easter egg**: tap the **MATTY** logo 5 times quickly → a printer prints **Matty's site-album card** (two-sided guide card, see *Update — Dec 24*). The old "Matty Party" only runs if the card script is missing
 - **Greeting card maker** — visitors pick a character, an occasion (Birthday, Congrats, Thank you, Good luck, **Custom** with your own title, Just because), optionally add *To* / *From* names and their own message (up to 200 characters — the text automatically shrinks so it always fits the card), then **save the card as a PNG** or share it with the phone's native share sheet
 - **Visitor counter** — an odometer-style "Matty Fans So Far" counter; each device is counted once
 - **Notes Wall** — a moderated guestbook: visitors leave a note, see it as a private preview ("pending review"), and it goes public only after you approve it in a Google Sheet
@@ -115,7 +115,10 @@ Everything editable is marked with **✏️** in the code. The main settings liv
 - `url` — path to the photo, `title` / `desc` — caption text.
 - `w` / `h` — the photo's real pixel size. These reserve the right amount of space before the image loads, which prevents the page from jumping. Any aspect ratio works; photos are never cropped.
 
-### Character speech bubbles — `CHAR_DATA`
+### Character pictures + speech bubbles — `CHAR_DATA`
+
+**Pictures need no names (Dec 24):** put numbered files `1.webp`, `2.webp` … in `images/characters/` (WEBP preferred; PNG works too; upload only WEBP). The Memory game, the 7 characters around the site and "Make a Card" pick from the whole folder at random. Same number in two formats counts once, WEBP wins. If GitHub's file list can't be read the site tries `1.webp, 2.webp …` by number (stops after 3 missing numbers in a row), so keep numbers consecutive. The `char-*.png` files below are only an old fallback.
+
 
 ```js
 'lean': { img: 'images/characters/char-lean.png', title: 'Welcome! 👋', text: "Hey, I'm Matty! ..." },
@@ -205,7 +208,7 @@ After editing the script later: *Deploy → Manage deployments → Edit → Vers
 ## Images — recommendations
 
 - **Gallery photos:** about **1080 px wide**, JPEG quality ~80 %, ideally **under 300 KB each**. Very large originals (3000 px+) are the #1 cause of scroll stutter on phones.
-- **Characters:** PNG with transparent background, ~700 px wide.
+- **Characters:** WEBP (or PNG) with transparent background, numbered `1.webp, 2.webp …`, ~900 px tall, under ~150 KB each.
 - **Supporter photos:** square-ish, ~400 px is plenty (they are shown as small circles).
 
 ---
@@ -441,3 +444,11 @@ A small window that shows **once per visitor** (≈1.4 s after the loading scree
 - Fixed print colours on purpose, so it is readable in Matty and Garden styles and with every palette.
 - Layout: desktop/tablet = newspaper stage scaled with `cqw` units; phone = stacked, figure sits on the ticker strip.
 - TODO (planned): a separate full birthday STYLE (3 days only, unlocked by a secret TV code, kept 1 week), timing in Qatar time; the countdown behaviour after the 3 days is to be discussed.
+
+## Update — Dec 24: site-album card, code 2600, numbered characters
+
+- **Site-album card** (`MattyCard`, script "MATTY SITE-ALBUM CARD" at the end of `index.html`): tap the MATTY logo 5× → a printer drops from the top and prints a two-sided card (front = cover, back = stats, the 5 acts as links, TV secrets, birthday date). Flip: tap the card / ↻ / arrow keys. Shrink (⌄, Esc, tap outside): it docks to a screen edge showing only a strip; drag it along the edge or to another edge; tap it to bring it back. ✕ puts it away (5 taps print it again). Phone portrait gets a portrait layout. Pictures are embedded (no upload). Reduced motion = simple fade, no sound.
+- **Settings:** `const CFG = { showCodes, sound, stats, acts }` at the top of that script. `showCodes: true` (current) prints the four TV codes on the back; `false` shows only hints. `stats` = the numbers on the back.
+- **TV codes:** `2020` birthday style (5 days, once per device) · `2001` birthday page · `2600` its **own** video `videos/secret-2600.mp4` (type `video`, no longer channel 99) · `1234` test text. 5 fast knob taps still open channel 99 with `videos/memories.mp4`.
+- **Printed card:** 6×4 in postcard + 3 mm bleed (`Matty_card.pdf`, 2 pages, front/back PNGs) — the QR points to the site URL (confirm the URL before printing).
+- **Characters:** all pictures are chosen by the folder, never by file name — see *Character pictures* above.
