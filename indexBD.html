@@ -5654,6 +5654,9 @@
                 b.innerHTML = '<div><div style="font-size:44px">🎂</div>Opening the birthday page…</div>';
                 setTimeout(function () { try { sessionStorage.removeItem((window.BDAY_PAGE || {}).flag); } catch (e) {} location.href = ((window.BDAY_PAGE || {}).url || 'birthday-page.html') + '?from=tv'; }, 1200);
             } },
+            // 📼 SECRET #3: code 2600 → plays its OWN video inside the TV (✏️ put the file at videos/secret-2600.mp4, change title if you like)
+            // (channel 99 with videos/memories.mp4 is still opened by tapping the knob 5 times fast)
+            { id: 'memories-2600', code: '2600', type: 'video', title: 'Secret #2600', src: 'videos/secret-2600.mp4' },
             // ✏️ TEST ENTRY — change or delete it
             { id: 'hello', code: '1234', type: 'text', emoji: '💌', title: 'Secret signal #1', text: 'You found a hidden frequency!\nMore secrets will show up here from time to time. 👀' },
             // ✏️ EXAMPLES — copy a line, remove the //, change the code:
@@ -9716,6 +9719,61 @@ html.bw-on:not(.bw-reveal) .bw-host.bw-peek:not(.bw-tvhost){height:auto;overflow
 
   function boot() { start(); if (!started) { try { new MutationObserver(function (m, o) { if (root.classList.contains('bday-mode')) { o.disconnect(); setTimeout(start, 50); } }).observe(root, { attributes: true, attributeFilter: ['class'] }); } catch (e) { } } }
   if (document.readyState === 'complete') setTimeout(boot, 200); else window.addEventListener('load', function () { setTimeout(boot, 200); });
+})();
+</script>
+
+<!-- =====================================================================================
+     🎁 END-OF-PAGE CHOICE — birthday theme only. When the visitor scrolls down to the LAST section (the footer), a small window asks:
+       1) "Default site" → the normal site, birthday theme/covers/wishes all gone (same as picking the original look in 🎨)
+       2) "Show the site" → keeps the birthday theme and reveals the real content under it (same as the "Show the real site" button)
+     Asked once per browser tab (sessionStorage 'matty-bday-endask'). Test: open  index.html?birthday=1  and scroll to the bottom.
+     ===================================================================================== -->
+<script>
+(function () {
+  var root = document.documentElement, back = null, last = null, done = false;
+  function seen() { try { return sessionStorage.getItem('matty-bday-endask') === '1'; } catch (e) { return false; } }
+  function mark() { try { sessionStorage.setItem('matty-bday-endask', '1'); } catch (e) {} }
+  function revealed() { return root.classList.contains('bw-reveal'); }
+  function build() {
+    back = document.createElement('div'); back.className = 'bws-back'; back.setAttribute('role', 'dialog'); back.setAttribute('aria-modal', 'true'); back.setAttribute('aria-labelledby', 'bweT');
+    back.innerHTML = '<div class="bws-card"><button type="button" class="bws-x" aria-label="Close">✕</button><div class="bws-emo" aria-hidden="true">🎈</div>'
+      + '<h2 id="bweT">You made it to the end!</h2>'
+      + '<p>Want to keep the birthday party going, or go back to the normal site?</p>'
+      + '<div class="bws-btns"><button type="button" class="go" data-a="show">🎁 Show the site</button><button type="button" class="no" data-a="default">🌿 Default site</button></div>'
+      + '<span class="bws-once">Show the site keeps the birthday look · Default site turns the party off</span></div>';
+    document.body.appendChild(back);
+    back.addEventListener('click', function (e) {
+      if (e.target === back || e.target.closest('.bws-x')) { close(); return; }
+      var b = e.target.closest('button[data-a]'); if (!b) return;
+      var a = b.getAttribute('data-a'); close();
+      if (a === 'default') defaultSite(); else showSite();
+    });
+    back.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
+  }
+  function open() {
+    if (done || seen()) return; done = true; mark();
+    if (!back) build();
+    var show = back.querySelector('[data-a="show"]'); show.hidden = revealed();
+    if (revealed()) back.querySelector('h2').textContent = 'That was the whole site!';
+    last = document.activeElement; back.classList.add('is-open');
+    var f = back.querySelector('button[data-a]:not([hidden])'); if (f) { try { f.focus({ preventScroll: true }); } catch (e) {} }
+    if (typeof confetti === 'function' && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) { try { confetti({ particleCount: 50, spread: 70, startVelocity: 30, ticks: 140, zIndex: 300000, origin: { x: .5, y: .55 } }); } catch (e) {} }
+  }
+  function close() { if (!back) return; back.classList.remove('is-open'); if (last && last.focus) { try { last.focus({ preventScroll: true }); } catch (e) {} } }
+  function showSite() { var t = document.querySelector('.bw-toggle'); if (t && !revealed()) t.click(); else if (window.MattyTop) MattyTop(); }
+  function defaultSite() {
+    try { localStorage.setItem('matty-theme', 'bloom:0'); localStorage.setItem('matty-style', 'matty'); } catch (e) {}
+    if (window.MattyBdayStyle) window.MattyBdayStyle.optOut();
+    if (window.MattyTop) MattyTop(true); location.reload();
+  }
+  function watch() {
+    var foot = document.querySelector('.site-footer'); if (!foot || !('IntersectionObserver' in window)) return;
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting && root.classList.contains('bday-mode') && (window.pageYOffset || 0) > 400 && !seen()) { open(); io.disconnect(); } });
+    }, { threshold: .4 });
+    io.observe(foot);
+  }
+  if (document.readyState === 'complete') setTimeout(watch, 600); else window.addEventListener('load', function () { setTimeout(watch, 600); });
 })();
 </script>
 
