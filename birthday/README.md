@@ -1,18 +1,19 @@
 # 🎂 Birthday page — the complete GitHub guide
 
 Everything (photos, voice notes, …) lives in **one folder called `birthday`** in the **root** of the repo,
-right next to `index.html` (and next to `birthday-style-sample.html` while we are still testing).
+right next to `index.html`.
 
 ```
 your-repo/
 ├── index.html
-├── birthday-style-sample.html     ← the sample page (temporary, until we merge it)
+├── birthday-page.html             ← the birthday page (opens on the birthday, or with TV code 2001)
 └── birthday/
     ├── cover/      matty.png
-    ├── photos/     1.jpg  2.png  3.webp  4 …
+    ├── photos/     1.jpg  2.png  3.mp4  4 …   (photos AND clips)
+    ├── special/    scrolling.mp4              (plays the first 7 s of the special song)
     ├── restore/    old.jpg
     ├── voices/     nef.mp3
-    ├── gifs/       lilly.gif  moudir.gif  cosmo.gif  nef.gif
+    ├── gifs/       Moudir.gif   Cosmo.gif   (names must match CONFIG.telegrams, capitals included)
     ├── songs/      song1.mp3  song2.mp3 …   (the songs dedicated to Matty — played by the cassette)
     └── music/      theme.mp3                (background music that plays when the page opens)
 ```
@@ -28,7 +29,7 @@ Sections are listed **in the order they appear on the page**.
 | 0 | **Newspaper cover** (top) | `birthday/cover/matty.png` | Big cut-out of Matty | `headline`, `tagline`, `ticker` |
 | 1 | **Letter + contents** | — (text only) | — | `letter` |
 | 2 | **Time capsules** (two envelopes) | — (text only) | — | `capsule.now`, `capsule.next` |
-| 3 | **Home movie** (projector screen + film strip) | `birthday/photos/1.jpg` … | The slides, in number order | `movie` |
+| 3 | *(the home movie was merged into the Special part — see below)* | | | |
 | 4 | **An old photograph** (turns to colour) | `birthday/restore/old.jpg` | The photo that regains colour while scrolling | `restore.caption` |
 | 5 | **Mixtape** (cassette = **real song player**) | `birthday/songs/song1.mp3` … | The songs dedicated to Matty. Play / pause / stop / next / wind the tape; the reels turn and the tape moves from one reel to the other | `mixtape.tracks` (`t` title, `by` who dedicates it, `file`, `n` dedication note) |
 | 6 | **Voices** (4 envelopes) | `birthday/voices/nef.mp3` | The voice notes | `voices` (`from`, `file`, `len`, `note`) |
@@ -134,4 +135,20 @@ Every line you should personalise has a **✏️** next to it. The sample's text
 
 
 ## GIFs on the text messages
-Each message in `CONFIG.telegrams` can carry a GIF: set `gif: 'name'` and upload `birthday/gifs/name.gif` (or webp/png/jpg). Defaults: `lilly`, `moudir`, `cosmo`, `nef`. `note: true` turns a card into a long handwritten note (used for Nef's message).
+Each message in `CONFIG.telegrams` can carry a GIF: set `gif: 'name'` and upload `birthday/gifs/name.gif` (or webp/png/jpg). Current: `Moudir`, `Cosmo` (the name must match the file exactly, capitals included). `note: true` turns a card into a long handwritten note (used for Nef's message).
+
+
+## Update · Dec 7 (what changed)
+- **Photos + video clips** (`birthday/photos/1, 2, 3 …`, mix freely: jpg/png/webp/avif/gif or mp4/webm/mov/m4v/ogv) now play **behind the messages** of the Special part (the old Home-movie section was merged into it). A clip plays muted for its own length (5–14 s), then it cross-fades to the next. Best: **mp4 (H.264), under 10 MB each**.
+- **GIF names must match exactly (capitals count):** `gifs/Moudir.gif`, `gifs/Cosmo.gif`.
+- **Songs on the cassette** are named exactly as written in `CONFIG.mixtape.tracks[].file` (now `Birthday_By_Anne_Marie`, `Bruno_Mars_24K_Magic`, `ABBA_Dancing_Queen`, `Wannabe`) → `birthday/songs/Birthday_By_Anne_Marie.mp3` …
+- **The special song** (`birthday/songs/matty-song.mp3`, ~6 min), shown on an old projector screen under the record: the first **7 seconds** play the clip `birthday/special/scrolling.mp4` (any video format, or a gif/png) inside the screen, then it fades away and ~85 kind messages follow one after another with no pauses (faster and faster), each word blooming in with its own animation, over your photos and clips; balloons float up (more and more as the song builds — tap one to pop it); Nef's message sits alone in the middle; the song fades in/out and a 'Happy birthday' card with a burst of balloons closes it. Edit the texts in `CONFIG.wishes` (or in the editor, 💿 section).
+- Telegrams are all dated on Matty's birthday and the "send a telegram" form is gone.
+
+---
+## 🔗 Linked to the main site (Dec 9)
+- On **29 December, Qatar time**, `index.html` sends the visitor to `birthday-page.html` first (once per browser tab). Test any day: `index.html?bdaypage=1` · skip: `?nobday=1`.
+- On the TV, tuner code **2001** opens the same page.
+- The page's **"Go to the main site"** button returns to `index.html?birthday=1&nobday=1` (the real site in its birthday theme).
+- Files that must be in the repo root: `index.html`, `birthday-page.html` (+ the `birthday/` folder). Change the page name or date at the top of `index.html` (`window.BDAY_PAGE`).
+- The 🛠 SAMPLE TOOLS pill is hidden for visitors; open the page with `?dev=1` (or `?map=1`) to see it.
