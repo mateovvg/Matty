@@ -3015,6 +3015,14 @@
         @media (prefers-reduced-motion: reduce) { .gfs-top, .gfs-bot, .gfs-seg button, .gfs-x, .gfs-b, .gfs-pals button, .gfs-toast { transition: none; } }
         @media (prefers-reduced-motion: reduce) { .g-style, .g-opt, .g-ex, .g-chip, .g-pill { transition: none; } }
     </style>
+<style id="a11y-contrast">
+/* ♿ CONTRAST FIXES (WCAG AA 4.5:1) — tiny lightening of small text, no visible redesign. ✏️ Delete this block to go back. */
+html .sr-chs-h { opacity: 1 !important; }
+html .polaroid-cap .n { opacity: 1; }
+html .opacity-70.text-xs, html p.opacity-70, html p.opacity-60 { opacity: 1 !important; }
+html .g-cur { opacity: 1 !important; }
+html #garden[data-gstyle="noir"] .g-meta, html #garden[data-gstyle="noir"] .g-lab, html #garden[data-gstyle="noir"] #g-pal-name { color: #7482a6; }
+</style>
 </head>
 <body class="antialiased" x-data="gameSystem()"
       :class="[showGamesMenu ? 'game-open' : '', !assetsReady ? 'is-preloading' : '', (gameActive && isTouch) ? 'touch-mode' : '', photoMode ? 'photo-mode' : '']"
@@ -3325,7 +3333,7 @@
 
     <!-- ===================== NAV ===================== -->
     <nav class="site-nav" aria-label="Main navigation">
-        <a href="#top" class="nav-logo" aria-label="Matty — back to top" @click="logoTap($event)"><span class="nav-logo-full">MATTY</span><span class="nav-logo-short" aria-hidden="true">M.</span></a>
+        <a href="#top" class="nav-logo" aria-label="M. Matty — back to top" @click="logoTap($event)"><span class="nav-logo-full">MATTY</span><span class="nav-logo-short" aria-hidden="true">M.</span></a>
         <div class="nav-links" aria-label="Sections">
             <a href="#act-meet">About</a>
             <a href="#act-see">Vibes</a>
@@ -3739,7 +3747,7 @@
                         <span class="tx"><b>Memories</b><span>Secret channel · unlocked</span></span>
                         <span class="ar" aria-hidden="true">→</span>
                     </button>
-                    <div class="sr-chip is-soon" aria-label="More channels coming soon" role="note">
+                    <div class="sr-chip is-soon" aria-hidden="true">
                         <span class="no" aria-hidden="true" x-text="'CH ' + String(socials.length + 1).padStart(2, '0')"></span>
                         <span class="ic" aria-hidden="true"><i class="fas fa-plus"></i></span>
                         <span class="tx"><b>More soon</b><span>New channels loading…</span></span>
@@ -3915,8 +3923,8 @@
                         </label>
                         <span class="sf-sr" aria-live="polite" x-text="flying ? 'Flying' : 'Stop ' + (idx + 1) + ' of ' + stops.length + ': ' + stops[idx].place"></span>
                         <button type="button" class="btn-chunky btn-cream sf-auto" @click="toggleAuto()" :aria-pressed="auto ? 'true' : 'false'" :aria-label="auto ? 'Pause the auto tour' : 'Start the auto tour'"><span class="sf-ic" aria-hidden="true" x-text="auto ? '⏸' : '▶'"></span><span class="sf-lbl" x-text="auto ? 'Pause' : 'Auto tour'"></span></button>
-                        <button type="button" class="btn-chunky btn-cream sf-prev" @click="prev()" :disabled="idx <= 0" aria-label="Previous stop"><span class="sf-ic" aria-hidden="true">←</span><span class="sf-lbl">Back</span></button>
-                        <button type="button" class="btn-chunky btn-orange sf-next" @click="next()" :aria-label="idx >= stops.length - 1 ? 'Back to the first stop' : 'Next stop: ' + stops[idx + 1].place"><span x-text="idx >= stops.length - 1 ? 'Back to start' : 'Next: ' + stops[idx + 1].place"></span><span class="sf-ic" aria-hidden="true">✈️</span></button>
+                        <button type="button" class="btn-chunky btn-cream sf-prev" @click="prev()" :disabled="idx <= 0" aria-label="Back to the previous stop"><span class="sf-ic" aria-hidden="true">←</span><span class="sf-lbl">Back</span></button>
+                        <button type="button" class="btn-chunky btn-orange sf-next" @click="next()" :aria-label="idx >= stops.length - 1 ? 'Back to start — the first stop' : 'Next: ' + stops[idx + 1].place + ' — the next stop'"><span x-text="idx >= stops.length - 1 ? 'Back to start' : 'Next: ' + stops[idx + 1].place"></span><span class="sf-ic" aria-hidden="true">✈️</span></button>
                     </div>
                 </div>
             </div>
@@ -10103,6 +10111,7 @@ html.bw-on:not(.bw-reveal) .bw-host.bw-peek:not(.bw-tvhost){height:auto;overflow
       '</div><div class="mc-shine"></div></div></div>';
     st.fr = c.querySelector('.mc-fr'); st.bk = c.querySelector('.mc-bk'); st.stage.appendChild(c);
     st.printer = el('div', 'mc-printer', '<span>PRINTING…</span><i class="mc-led"></i>');
+    st.printer.setAttribute('aria-hidden', 'true');
     st.ctl = el('div', 'mc-ctl', '<button type="button" data-a="flip">↻ Flip</button><button type="button" data-a="min">⌄ Shrink</button><button type="button" data-a="x">✕ Close</button>');
     r.appendChild(st.veil); r.appendChild(st.stage); r.appendChild(st.printer); r.appendChild(st.ctl); document.body.appendChild(r);
     st.ctl.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; var a = b.getAttribute('data-a'); if (a === 'flip') flip(); else if (a === 'min') minimize(); else close(); });
