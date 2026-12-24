@@ -67,14 +67,16 @@ Visual identity: purple checkerboard wall, pink floor, chunky stacked-shadow typ
 │   ├── snipeTime.jpg
 │   ├── nef.jpg                    ← supporter photo(s)
 │   ├── victory.jpg                ← shown on the win screen
-│   └── characters/
-│       ├── char-lean.png          ← transparent-background cutouts
-│       ├── char-point-up.png
-│       ├── char-lookdown.png
-│       ├── char-toast.png
-│       ├── char-shoulder.png
-│       ├── char-point-side.png
-│       └── char-heart.png
+│   ├── cover/                     ← matty-cutout.webp, matty-gazette.webp, matty-poster.webp (hero + birthday cover)
+│   └── characters/                ← NUMBERED pictures, no names needed: 1.webp, 2.webp, 3.webp … (WEBP preferred, PNG works; upload only WEBP)
+│       ├── 1.webp                    transparent-background cutouts, ~900 px tall, < 150 KB each
+│       ├── 2.webp                    used at random by: Memory game · the 7 characters around the site · "Make a Card"
+│       └── …                         keep the numbers consecutive (1, 2, 3 …) so the site can find them even if GitHub's file list is blocked
+├── videos/
+│   ├── memories.mp4               ← channel 99 (5 fast knob taps)
+│   └── secret-2600.mp4            ← TV code 2600 (its own secret video)
+├── birthday-page.html             ← the separate birthday page (opens on Dec 29 Qatar time / TV code 2001)
+├── birthday/                      ← the birthday page's files: cover/ gifs/ photos/ songs/ music/ voices/ special/ (see birthday/README.md)
 └── songs/
     └── everythingIsAwesome.mp3    ← played by Nef's card
 ```
