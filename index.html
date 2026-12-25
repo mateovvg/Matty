@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Matty's Birthday Countdown</title>
 <meta name="description" content="A live countdown to Matty's birthday on December 29.">
-<meta name="theme-color" content="#6b4fe0">
+<meta name="theme-color" content="#100b2e">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet">
@@ -54,6 +54,62 @@ h1 span{display:block}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 a:focus-visible,button:focus-visible{outline:3px solid var(--yellow);outline-offset:3px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.float{display:none}.tape div{flex-wrap:wrap;width:auto;justify-content:center}}
+
+/* FINAL COUNTDOWN UPGRADE */
+:root{
+  --ink:#100b2e;--cream:#fff9f0;--orange:#ff4d6d;--yellow:#ffe45e;
+  --teal:#37f5d0;--pink:#ff3cac;--purple:#5927e5;--purple-d:#21105f;
+}
+body{
+  background:
+    radial-gradient(ellipse at 15% 15%,rgba(255,60,172,.38),transparent 34%),
+    radial-gradient(ellipse at 85% 22%,rgba(55,245,208,.25),transparent 30%),
+    radial-gradient(ellipse at 50% 90%,rgba(255,228,94,.22),transparent 38%),
+    repeating-conic-gradient(#32127f 0 25%,#160b45 0 50%) 0 0/100px 100px;
+}
+body::before{
+  background:radial-gradient(ellipse at center,transparent 15%,rgba(8,4,29,.48) 100%);
+}
+.logo{color:var(--yellow);text-shadow:0 0 16px rgba(255,228,94,.65),3px 3px 0 var(--ink)}
+.kicker{
+  background:linear-gradient(100deg,#ff3cac,#ff4d6d);
+  color:#fff;box-shadow:0 0 24px rgba(255,60,172,.5),4px 4px 0 var(--ink);
+  animation:kickerPulse 1.8s ease-in-out infinite;
+}
+@keyframes kickerPulse{50%{transform:rotate(2deg) scale(1.06);box-shadow:0 0 34px rgba(255,60,172,.85),4px 4px 0 var(--ink)}}
+h1{
+  color:#fff;
+  text-shadow:0 0 14px rgba(255,255,255,.22),0 0 30px rgba(255,60,172,.42),
+  4px 4px 0 var(--teal),8px 8px 0 var(--pink),12px 12px 0 var(--yellow),16px 16px 0 var(--ink);
+}
+.sub{color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.5)}
+.cell{
+  border:3px solid #fff;box-shadow:0 0 0 3px var(--ink),0 0 24px rgba(255,255,255,.18),7px 7px 0 var(--ink);
+}
+.cell:nth-child(1){background:linear-gradient(145deg,#fff078,#ffbd3d)}
+.cell:nth-child(2){background:linear-gradient(145deg,#ff8acb,#ff3cac)}
+.cell:nth-child(3){background:linear-gradient(145deg,#8affeb,#28d8c5)}
+.cell:nth-child(4){background:linear-gradient(145deg,#ff9a66,#ff4d6d)}
+.num{filter:drop-shadow(0 2px 0 rgba(255,255,255,.45))}
+.date{color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.45)}
+.date b{color:var(--yellow);text-shadow:0 0 12px rgba(255,228,94,.8)}
+.pb .track{border-color:#fff;box-shadow:0 0 18px rgba(55,245,208,.35),4px 4px 0 var(--ink)}
+.pb .fill{background:repeating-linear-gradient(-45deg,#37f5d0 0 12px,#ffe45e 12px 24px,#ff3cac 24px 36px)}
+.pb p{color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.5)}
+.tape{background:#0b0622;color:var(--yellow);border-color:#0b0622;box-shadow:0 -5px 0 var(--pink),0 -10px 22px rgba(255,60,172,.28)}
+.tape span:nth-child(even){color:var(--teal)}
+.float{filter:drop-shadow(0 0 10px rgba(255,255,255,.5))}
+.is-today h1{animation:partyGlow 1.1s ease-in-out infinite alternate}
+@keyframes partyGlow{to{filter:drop-shadow(0 0 24px rgba(255,228,94,.8))}}
+@media(max-width:520px){
+  .top{padding-top:12px}
+  main{padding-top:1.3rem;padding-bottom:2rem}
+  .timer{gap:.45rem}
+  .cell{border-width:2px;box-shadow:0 0 0 2px var(--ink),4px 4px 0 var(--ink)}
+}
+@media (prefers-reduced-motion:reduce){
+  .kicker,.is-today h1{animation:none!important}
+}
 </style>
 </head>
 <body>
@@ -66,7 +122,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--yellow);outline-off
 <main id="app">
   <p class="kicker" id="kick">🎂 Something big is coming</p>
   <h1><span>Matty's</span><span class="n">Birthday</span></h1>
-  <p class="sub wait" id="sub">The countdown is on. Every second gets us closer to the party.</p>
+  <p class="sub wait" id="sub">The final countdown is ON! The excitement is building… get ready to make some noise! ⚡</p>
   <p class="sub today">🎉 It's today! Happy Birthday, Matty! 🎉</p>
 
   <div class="timer" id="timer" role="timer" aria-label="Time left until Matty's birthday">
@@ -114,8 +170,14 @@ var BIRTHDAY = { month: 12, day: 29 };
     var d = new Date(now()), isToday = q.get('today') === '1' || (d.getMonth() === BIRTHDAY.month - 1 && d.getDate() === BIRTHDAY.day);
     var t = target(d), diff = Math.max(0, t - d);
     document.body.classList.toggle('is-today', isToday);
-    $('kick').textContent = isToday ? '🎂 The big day is here' : '🎂 Something big is coming';
+    $('kick').textContent = isToday ? '🎉 IT’S MATTY’S BIG DAY!' : '⚡ THE FINAL COUNTDOWN IS ON!';
     var days = Math.floor(diff / 864e5), h = Math.floor(diff / 36e5) % 24, m = Math.floor(diff / 6e4) % 60, s = Math.floor(diff / 1e3) % 60;
+    if (!isToday) {
+      $('sub').textContent = days === 0 ? '🚨 IT’S HAPPENING TOMORROW… or any second now! The party is almost here!' :
+        days <= 3 ? '🔥 ONLY ' + days + ' DAYS LEFT! The hype is REAL. Get the cake, bring the energy, and get ready to celebrate!' :
+        days <= 7 ? '🥳 Less than a week to go! The excitement is building and Matty’s big day is getting closer!' :
+        'The countdown is on. Every second brings us closer to the BIG celebration! ✨';
+    }
     setNum('d', pad(days)); setNum('h', pad(h)); setNum('m', pad(m)); setNum('s', pad(s));
     $('date').innerHTML = MON[BIRTHDAY.month - 1] + ' <b>' + BIRTHDAY.day + '</b>, ' + t.getFullYear();
     // progress through the last year before the birthday
@@ -142,7 +204,7 @@ var BIRTHDAY = { month: 12, day: 29 };
     document.body.appendChild(f);
   }
   // ticker
-  var words = ['Happy Birthday Matty', 'Countdown is live', 'Cake loading', 'Presents incoming', 'Dec 29'], h = '';
+  var words = ['HYPE LEVEL: MAX', 'Happy Birthday Matty', 'THE FINAL COUNTDOWN', 'Cake loading…', 'Presents incoming', 'LET’S CELEBRATE', 'Dec 29'], h = '';
   for (var k = 0; k < 2; k++) for (var j = 0; j < words.length; j++) h += '<span>' + words[j] + ' ✦</span>';
   $('tape').innerHTML = h + h;
   tick(); setInterval(tick, 1000);
