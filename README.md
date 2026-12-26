@@ -74,7 +74,8 @@ Visual identity: purple checkerboard wall, pink floor, chunky stacked-shadow typ
 │       └── …                         keep the numbers consecutive (1, 2, 3 …) so the site can find them even if GitHub's file list is blocked
 ├── videos/
 │   ├── memories.mp4               ← channel 99 (5 fast knob taps)
-│   └── secret-2600.mp4            ← TV code 2600 (its own secret video)
+│   └── 2600.mp4                   ← TV code 2600 (video named like its code)
+│   └── 1234.mp4                   ← TV code 1234 (video named like its code)
 ├── birthday-page.html             ← the separate birthday page (opens on Dec 29 Qatar time / TV code 2001)
 ├── birthday/                      ← the birthday page's files: cover/ gifs/ photos/ songs/ music/ voices/ special/ (see birthday/README.md)
 └── songs/
@@ -451,6 +452,12 @@ A small window that shows **once per visitor** (≈1.4 s after the loading scree
 
 - **Site-album card** (`MattyCard`, script "MATTY SITE-ALBUM CARD" at the end of `index.html`): tap the MATTY logo 5× → a printer drops from the top and prints a two-sided card (front = cover, back = stats, the 5 acts as links, TV secrets, birthday date). Flip: tap the card / ↻ / arrow keys. Shrink (⌄, Esc, tap outside): it docks to a screen edge showing only a strip; drag it along the edge or to another edge; tap it to bring it back. ✕ puts it away (5 taps print it again). Phone portrait gets a portrait layout. Pictures are embedded (no upload). Reduced motion = simple fade, no sound.
 - **Settings:** `const CFG = { showCodes, sound, stats, acts }` at the top of that script. `showCodes: true` (current) prints the four TV codes on the back; `false` shows only hints. `stats` = the numbers on the back.
-- **TV codes:** `2020` birthday style (5 days, once per device) · `2001` birthday page · `2600` its **own** video `videos/secret-2600.mp4` (type `video`, no longer channel 99) · `1234` test text. 5 fast knob taps still open channel 99 with `videos/memories.mp4`.
+- **TV codes:** `2020` birthday style (5 days, once per device) · `2001` birthday page · `2600` its **own** video `videos/2600.mp4` (and `1234` → `videos/1234.mp4`) (type `video`, no longer channel 99) · `1234` test text. 5 fast knob taps still open channel 99 with `videos/memories.mp4`.
 - **Printed card:** 6×4 in postcard + 3 mm bleed (`Matty_card.pdf`, 2 pages, front/back PNGs) — the QR points to the site URL (confirm the URL before printing).
 - **Characters:** all pictures are chosen by the folder, never by file name — see *Character pictures* above.
+
+
+## Update — Dec 26
+- TV secret videos are named exactly like their code: `videos/2600.mp4`, `videos/1234.mp4` (the old 1234 text message is gone).
+- `birthday/photos/` is read at random: any file name, any picture/video format; the order is shuffled every visit (one GitHub request; falls back to numbered 1, 2, 3… if GitHub can't be reached).
+- Site-album card: numbers show `+`, deployments +175, footer says SPECIAL CARD; Movie-poster card design: the character is smaller and sits above the title.
