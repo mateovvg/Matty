@@ -904,6 +904,19 @@
         .hidden-target.is-hinted .target-gem { animation: gemPulse .8s ease-in-out infinite; box-shadow: 0 0 0 6px rgba(255,198,26,.55), 0 0 26px 8px rgba(255,198,26,.8), 3px 3px 0 #16112e; }
         @keyframes gemPulse { 0%, 100% { transform: rotate(45deg) scale(1); } 50% { transform: rotate(45deg) scale(1.14); } }
 
+        /* 🧭 truth guide arrow + ring (fixed, never blocks taps; fixed colours so it reads on every palette / style) */
+        .truth-guide, .truth-ring { position: fixed; left: 0; top: 0; z-index: 10001; pointer-events: none; will-change: transform; }
+        .truth-guide { width: 48px; height: 48px; margin: -24px 0 0 -24px; filter: drop-shadow(0 0 0 #fff6e6) drop-shadow(2px 3px 0 rgba(22,17,46,.55)) drop-shadow(0 0 10px rgba(255,198,26,.9)); }
+        .truth-guide svg { display: block; animation: tgNudge .75s ease-in-out infinite; }
+        .truth-guide.k1 svg { animation-name: tgNudge2; }
+        @keyframes tgNudge { 0%, 100% { transform: translateX(-3px); } 50% { transform: translateX(5px); } }
+        @keyframes tgNudge2 { 0%, 100% { transform: translateX(-3px); } 50% { transform: translateX(5px); } }
+        .truth-ring { width: 76px; height: 76px; margin: -38px 0 0 -38px; }
+        .truth-ring::before, .truth-ring::after { content: ''; position: absolute; inset: 0; border-radius: 50%; border: 4px solid #ffc61a; box-shadow: 0 0 0 2px #16112e, inset 0 0 0 2px #16112e; animation: tgRing 1.3s ease-out infinite; }
+        .truth-ring::after { animation-delay: .65s; }
+        @keyframes tgRing { 0% { transform: scale(.55); opacity: 1; } 100% { transform: scale(1.25); opacity: 0; } }
+        @media (prefers-reduced-motion: reduce) { .truth-guide svg, .truth-ring::before, .truth-ring::after { animation: none; } .truth-ring::after { display: none; } }
+
         /* radar / hint bar (bottom centre) */
         .radar-hud { position: fixed; left: 50%; bottom: calc(max(1rem, env(safe-area-inset-bottom)) + 48px); transform: translateX(-50%); z-index: 10001; display: flex; align-items: center; gap: .6rem; max-width: calc(100vw - 20px);
             padding: .45rem .55rem .45rem .8rem; background: var(--ink); color: var(--cream); border: 3px solid var(--cream); border-radius: 999px; box-shadow: 4px 4px 0 rgba(0,0,0,.45); font-weight: 800; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; }
@@ -920,7 +933,7 @@
            ========================================================= */
         .pm-fab { position: fixed; left: 14px; bottom: max(14px, env(safe-area-inset-bottom)); z-index: 10002; width: 52px; height: 52px; display: grid; place-items: center; padding: 0; border-radius: 50%; border: 3px solid var(--ink); background: var(--yellow); box-shadow: 3px 3px 0 var(--ink); font-size: 22px; line-height: 1; cursor: pointer; transition: transform .25s cubic-bezier(.2,.9,.3,1.5), opacity .2s; }
         .pm-fab:hover, .pm-fab:focus-visible { transform: rotate(-10deg) scale(1.1); }
-        .photo-mode .site-nav, .photo-mode .scroll-progress, .photo-mode .score-chip, .photo-mode .radar-hud, .photo-mode #cursor, .photo-mode .pm-fab { opacity: 0 !important; pointer-events: none !important; }
+        .photo-mode .site-nav, .photo-mode .scroll-progress, .photo-mode .score-chip, .photo-mode .radar-hud, .photo-mode .truth-guide, .photo-mode .truth-ring, .photo-mode #cursor, .photo-mode .pm-fab { opacity: 0 !important; pointer-events: none !important; }
         .pm-layer { position: fixed; inset: 0; z-index: 10010; pointer-events: none; }
         .pm-frame { position: absolute; left: 50%; top: calc(50% - 4px); width: var(--pw); height: var(--ph); transform: translate(-50%, -50%); border-radius: 14px; outline: 4px solid var(--cream); box-shadow: 0 0 0 100vmax rgba(18,10,48,.66); transition: width .35s cubic-bezier(.2,.9,.3,1.2), height .35s cubic-bezier(.2,.9,.3,1.2); }
         .pm-tag { position: absolute; left: 10px; top: 10px; padding: .25rem .6rem; border-radius: 999px; background: var(--ink); color: var(--cream); font-weight: 800; font-size: 10px; letter-spacing: .18em; text-transform: uppercase; }
@@ -3373,6 +3386,14 @@ html #garden[data-gstyle="noir"] .g-meta, html #garden[data-gstyle="noir"] .g-la
     <div x-show="gameActive" x-cloak class="score-chip score-chip-float" style="z-index: 10001;" aria-live="polite">SECRETS: <span x-text="score"></span>/3</div>
 
     <!-- ✏️ Discover-Truth helper bar: radar arrow + HOT/COLD label (now on ALL screens: phone, tablet, desktop) and the Hint button (all screens, appears after ~20 s without a find) -->
+    <!-- 🧭 Truth guide: a floating arrow that always points AT the current secret (clamped to the screen edge when it is off-screen,
+         hovering right above it with a pulsing ring when it is on screen). Positions are measured from the real gem, every scroll frame. -->
+    <div x-show="gameActive && !showWinModal && guide.on" x-cloak aria-hidden="true">
+        <div class="truth-ring" x-show="guide.near" :style="`transform: translate3d(${guide.rx}px, ${guide.ry}px, 0)`"></div>
+        <div class="truth-guide" :class="(guide.near ? 'is-near ' : '') + 'k' + (guide.k % 2)" :style="`transform: translate3d(${guide.x}px, ${guide.y}px, 0) rotate(${guide.a}deg)`">
+            <svg viewBox="0 0 48 48" width="48" height="48" focusable="false"><path d="M6 17h20v-9l16 16-16 16v-9H6z" fill="#ffc61a" stroke="#16112e" stroke-width="3.5" stroke-linejoin="round"/></svg>
+        </div>
+    </div>
     <div x-show="gameActive && !showWinModal" x-cloak class="radar-hud">
         <span class="radar-arrow" aria-hidden="true" :style="`transform: rotate(${heat.angle}deg)`">➤</span>
         <span class="radar-heat" :class="'h-' + heat.level" aria-live="off" x-text="heat.label"></span>
@@ -6780,7 +6801,7 @@ html #garden[data-gstyle="noir"] .g-meta, html #garden[data-gstyle="noir"] .g-la
         function gameSystem() {
             return {
                 gameActive: false, showWinModal: false, showGamesMenu: false, currentGame: null,
-                score: 0, mX: -200, mY: -200, targets: [], photoMode: false, pmRatio: 'portrait', pmW: 300, pmH: 375, pmBusy: false, pmFlash: false, pmList: [{ k: 'story', n: 'Story 9:16' }, { k: 'portrait', n: 'Portrait 4:5' }, { k: 'square', n: 'Square 1:1' }, { k: 'wide', n: 'Wide 16:9' }, { k: 'banner', n: 'Banner 3:1' }], isTouch: false, scrollTick: 0, hintReady: false, heat: { level: 'cold', label: 'Searching…', angle: 90 }, mattyAge: SITE.fakeAge, realAge: SITE.realAge, truthFound: false,
+                score: 0, mX: -200, mY: -200, targets: [], photoMode: false, pmRatio: 'portrait', pmW: 300, pmH: 375, pmBusy: false, pmFlash: false, pmList: [{ k: 'story', n: 'Story 9:16' }, { k: 'portrait', n: 'Portrait 4:5' }, { k: 'square', n: 'Square 1:1' }, { k: 'wide', n: 'Wide 16:9' }, { k: 'banner', n: 'Banner 3:1' }], isTouch: false, scrollTick: 0, hintReady: false, heat: { level: 'cold', label: 'Searching…', angle: 90 }, guideIdx: null, guide: { on: false, near: false, x: 0, y: 0, a: 0, rx: 0, ry: 0, k: 0 }, mattyAge: SITE.fakeAge, realAge: SITE.realAge, truthFound: false,
                 snakeGameInt: null, snakeD: 'RIGHT', snakeScore: 0, gameVictory: false,
                 memoryCards: [], flippedCards: [], toast: { show: false, text: '' },
                 _escLastUp: 0, snakeState: 'ready', snakeGoal: 25, snakeBest: 0, memMoves: 0, memPairs: 0, memStreak: 0, memSecs: 0, memState: 'peek', memBest: 0,
@@ -6946,18 +6967,50 @@ html #garden[data-gstyle="noir"] .g-meta, html #garden[data-gstyle="noir"] .g-la
                         return { x, y, clicked: false, hint: false };
                     });
                 },
-                _nearest() {
-                    const useMouse = !this.isTouch && this.mX > -100, cx = useMouse ? this.mX : window.innerWidth / 2, cy = window.scrollY + (useMouse ? this.mY : window.innerHeight / 2);   // desktop: hot/cold follows the mouse · touch: the middle of the screen
+                // the gem's real centre in PAGE coordinates (measured from the element, so it follows any size / layout)
+                _gemCenter(i) {
+                    const t = this.targets[i], el = document.querySelectorAll('.hidden-target')[i];
+                    const w = (el && el.offsetWidth) || 34, h = (el && el.offsetHeight) || 34;
+                    return { x: t.x + w / 2, y: t.y + h / 2 };
+                },
+                // nearest unfound secret to a page point (default: the middle of the screen)
+                _nearest(px, py) {
+                    const cx = px == null ? window.innerWidth / 2 : px, cy = py == null ? window.scrollY + window.innerHeight / 2 : py;
                     let best = null, bd = Infinity;
-                    this.targets.forEach((t, i) => { if (t.clicked) return; const d = Math.hypot(t.x + 24 - cx, t.y + 24 - cy); if (d < bd) { bd = d; best = i; } });
+                    this.targets.forEach((t, i) => { if (t.clicked) return; const c = this._gemCenter(i), d = Math.hypot(c.x - cx, c.y - cy); if (d < bd) { bd = d; best = i; } });
                     return best === null ? null : { i: best, d: bd };
                 },
+                // the guide always follows ONE goal until it is found, then jumps to the next nearest one
+                _goal() {
+                    if (this.guideIdx == null || !this.targets[this.guideIdx] || this.targets[this.guideIdx].clicked) {
+                        const n = this._nearest(); this.guideIdx = n ? n.i : null; this.guide.k++;
+                    }
+                    return this.guideIdx;
+                },
                 updateRadar() {
-                    const n = this._nearest(); if (!n) return;
-                    const useMouse = !this.isTouch && this.mX > -100, ox = useMouse ? this.mX : window.innerWidth / 2, oy = window.scrollY + (useMouse ? this.mY : window.innerHeight / 2);
-                    const t = this.targets[n.i], dx = t.x + 24 - ox, dy = t.y + 24 - oy;
-                    const lvl = n.d < 200 ? ['hot', 'HOT 🔥 TAP!'] : n.d < 480 ? ['warm', 'WARM ☀️'] : n.d < 1000 ? ['cool', 'COOL 🌤️'] : ['cold', 'COLD ❄️'];
-                    this.heat = { level: lvl[0], label: lvl[1], angle: Math.round(Math.atan2(dy, dx) * 180 / Math.PI) };
+                    const gi = this._goal();
+                    if (gi === null) { this.guide.on = false; return; }
+                    const W = document.documentElement.clientWidth || window.innerWidth, H = window.innerHeight, sy = window.scrollY;
+                    const c = this._gemCenter(gi), vx = c.x, vy = c.y - sy;                       // target in screen coordinates
+                    const ox = W / 2, oy = H / 2, dx = vx - ox, dy = vy - oy;
+                    // heat label: desktop measures from the mouse (the flashlight), touch from the middle of the screen
+                    const useMouse = !this.isTouch && this.mX > -100, hx = useMouse ? this.mX : ox, hy = useMouse ? this.mY : oy;
+                    const d = Math.hypot(vx - hx, vy - hy);
+                    const lvl = d < 200 ? ['hot', 'HOT 🔥 TAP!'] : d < 480 ? ['warm', 'WARM ☀️'] : d < 1000 ? ['cool', 'COOL 🌤️'] : ['cold', 'COLD ❄️'];
+                    const ang = Math.atan2(dy, dx) * 180 / Math.PI;
+                    this.heat = { level: lvl[0], label: lvl[1], angle: Math.round(ang) };
+                    // floating arrow: safe area keeps clear of the top bar and the bottom radar bar
+                    const mx = 34, mt = 104, mb = 150, g = this.guide;
+                    const inside = vx > mx && vx < W - mx && vy > mt && vy < H - mb;
+                    g.on = true; g.near = inside;
+                    if (inside) {                                   // on screen: hover above the gem pointing down (below it if there is no room), ring on the gem
+                        const up = vy - 62 > mt;
+                        g.x = Math.round(vx * 10) / 10; g.y = Math.round((up ? vy - 62 : vy + 62) * 10) / 10; g.a = up ? 90 : -90; g.rx = vx; g.ry = vy;
+                    } else {                                        // off screen: sit on the ray from the screen centre to the gem, on the edge of the safe area
+                        const hw = W / 2 - mx, hu = oy - mt, hd = H - mb - oy;
+                        const sx = dx ? hw / Math.abs(dx) : Infinity, sY = dy ? (dy < 0 ? hu : hd) / Math.abs(dy) : Infinity, k = Math.min(sx, sY, 1e6);
+                        g.x = Math.round((ox + dx * k) * 10) / 10; g.y = Math.round((oy + dy * k) * 10) / 10; g.a = Math.round(ang * 10) / 10;
+                    }
                     // gentle buzz when you are getting hot (phones that support it)
                     if (this.isTouch && lvl[0] === 'hot' && navigator.vibrate && Date.now() - (this._buzz || 0) > 900) { this._buzz = Date.now(); try { navigator.vibrate(18); } catch (e) {} }
                 },
@@ -6966,9 +7019,9 @@ html #garden[data-gstyle="noir"] .g-meta, html #garden[data-gstyle="noir"] .g-la
                     this._hintT = setTimeout(() => { if (this.gameActive && this.score < 3) this.hintReady = true; }, 20000);
                 },
                 useHint() {
-                    const n = this._nearest(); if (!n) return;
-                    const t = this.targets[n.i]; t.hint = true; this.hintReady = false;
-                    window.scrollTo({ top: Math.max(0, t.y - window.innerHeight / 2 + 24), behavior: 'smooth' });
+                    const gi = this._goal(); if (gi === null) return;
+                    const t = this.targets[gi], c = this._gemCenter(gi); t.hint = true; this.hintReady = false;
+                    window.scrollTo({ top: Math.max(0, c.y - window.innerHeight / 2), behavior: 'smooth' });
                     this.showToast('💡 LOOK HERE!'); // the button disappears after use; it comes back only after the next secret is found
                 },
                 // ===== 📸 PHOTO MODE =====
@@ -7229,20 +7282,22 @@ html #garden[data-gstyle="noir"] .g-meta, html #garden[data-gstyle="noir"] .g-la
 
                 _gameCleanup() {
                     clearTimeout(this._hintT); this.hintReady = false;
-                    if (this._scrollFn) { window.removeEventListener('scroll', this._scrollFn); this._scrollFn = null; }
+                    if (this._scrollFn) { window.removeEventListener('scroll', this._scrollFn); window.removeEventListener('resize', this._scrollFn); this._scrollFn = null; }
+                    this.guide.on = false; this.guideIdx = null;
                 },
 
                 startGame() {
                     this._gameCleanup();
                     this.isTouch = window.matchMedia('(hover: none) and (pointer: coarse)').matches || (navigator.maxTouchPoints > 0 && window.innerWidth < 1024);
-                    this.score = 0; this.gameActive = true;
+                    this.score = 0; this.gameActive = true; this.guideIdx = null; this.guide.on = false;
                     this.targets = this._pickTargets();
                     window.scrollTo({ top: 0, behavior: 'smooth' });
-                    this.showToast(this.isTouch ? "FOLLOW THE ARROW 🎯" : "SCANNING… FOLLOW HOT / COLD 🔥❄️");
-                    this.updateRadar(); this._armHint();
+                    this.showToast("FOLLOW THE ARROW 🎯");
+                    this.updateRadar(); this.$nextTick(() => this.updateRadar()); this._armHint();
                     this._raf = 0;
                     this._scrollFn = () => { if (this._raf) return; this._raf = requestAnimationFrame(() => { this._raf = 0; this.scrollTick++; this.updateRadar(); }); };
                     window.addEventListener('scroll', this._scrollFn, { passive: true });
+                    window.addEventListener('resize', this._scrollFn, { passive: true });
                 },
                 stopGame() { this.gameActive = false; this._gameCleanup(); },
                 hitTarget(index) {
