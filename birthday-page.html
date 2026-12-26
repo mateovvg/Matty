@@ -678,7 +678,7 @@ const CONFIG = {
     len: 360                     // ✏️ seconds of the real song (6 minutes). It is read from the file when it exists; this is used for the demo tune
   },
   vinylTitle: '26th', // ✏️
-  liner: 'this is the song of this new year', // ✏️
+  liner: '¡Que estés bien cada año, y que tengas un año muy feliz!', // ✏️
 
 
   /* ---------- NEW IDEAS (all ✏️ placeholders written by me — replace with real memories) ---------- */
@@ -915,7 +915,7 @@ const CONFIG = {
           <div class="ws-bg" id="wsBg" aria-hidden="true"><div class="ws-sl"></div><div class="ws-sl"></div></div><div class="ws-dust" aria-hidden="true"></div>
           <div class="ws-balloons" id="wsBl" aria-hidden="true"></div>
           <span class="ws-tc" id="wsTc" aria-hidden="true">REEL 26 · 0:00</span>
-          <p class="ws-idle" id="wsIdle">Press ▶ under the record. Something is coming.</p>
+          <p class="ws-idle" id="wsIdle">Click ▶ Play the song on the left to begin.</p>
           <div class="ws-in" id="wsIn"></div>
           <div class="ws-end" id="wsEnd" aria-hidden="true"><b>Happy birthday</b><span>Matty · twenty-six ♥</span></div>
         </div>
@@ -1250,7 +1250,12 @@ function wsShow(q){ const sl = wsSlots[wsFl], old = wsSlots[1 - wsFl]; wsFl = 1 
   if (q.vid){ el = document.createElement('video'); el.muted = true; el.playsInline = true; el.setAttribute('playsinline', ''); el.preload = 'auto'; el.src = q.src; ms = Math.min(Math.max((DUR[q.src] || 8) * 1000, 5000), 14000); el.play().catch(() => {}); }
   else { el = new Image(); el.alt = ''; el.src = q.src; }
   sl.append(el); sl.classList.add('on'); old.classList.remove('on'); setTimeout(() => { if (!old.classList.contains('on')) old.innerHTML = ''; }, 2200); return ms; }
-function wsBg(){ clearTimeout(wsBgT); const ms = wsShow(wsPool[wsK % wsPool.length]); wsK++; wsBgT = setTimeout(() => { if (wsBgOn) wsBg(); }, ms); }
+/* 🎲 no repeats: every picture/clip is shown once, in random order; only when ALL have been shown does a new shuffled round begin (the first of the new round is never the last one just shown) */
+let wsOrd = [], wsPrev = -1;
+function wsNext(){ if (!wsOrd.length){ wsOrd = wsPool.map((_, i) => i); for (let i = wsOrd.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [wsOrd[i], wsOrd[j]] = [wsOrd[j], wsOrd[i]]; }
+    if (wsOrd.length > 1 && wsOrd[wsOrd.length - 1] === wsPrev){ const t = wsOrd[0]; wsOrd[0] = wsOrd[wsOrd.length - 1]; wsOrd[wsOrd.length - 1] = t; } }   // pop() takes from the end
+  wsPrev = wsOrd.pop(); return wsPool[wsPrev]; }
+function wsBg(){ clearTimeout(wsBgT); const ms = wsShow(wsNext()); wsK++; wsBgT = setTimeout(() => { if (wsBgOn) wsBg(); }, ms); }
 function wsBgStart(){ if (wsBgOn) return; wsBgOn = true; wsBg(); }
 function wsBgStop(){ wsBgOn = false; clearTimeout(wsBgT); $$('#wsBg video').forEach(v => v.pause()); }
 (() => { const q = wsPool.find(x => !x.vid) || P0[0]; if (q){ const im = new Image(); im.alt = ''; im.src = q.src; wsSlots[0].append(im); wsSlots[0].classList.add('on'); wsFl = 1; } })();
@@ -1300,7 +1305,7 @@ function wsTick(){
   const intro = vsOn && pos < wsIntro;
   wsEl.classList.toggle('intro', intro); wsEl.classList.toggle('run', vsOn && !intro || (pos > 1 && !intro));
   wsEl.classList.toggle('end', pos >= T - 10 && pos < T - .3);
-  if (!wsEl.classList.contains('live')) wsIdle.textContent = intro ? 'Take a breath… here it comes.' : 'Press ▶ under the record. Something is coming.';
+  if (!wsEl.classList.contains('live')) wsIdle.textContent = intro ? 'Take a breath… here it comes.' : 'Click ▶ Play the song on the left to begin.';
   if (!vsOn) return;
   while (wsI < wsList.length && wsList[wsI].t <= pos){ wsSpawn(wsList[wsI], T, pos); wsI++; }
 }
