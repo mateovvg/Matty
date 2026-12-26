@@ -1019,15 +1019,41 @@ const probe = (base, exts, audio, video) => new Promise(res => {
   setTimeout(() => { if (!done){ done = true; res(hit.find(Boolean) || null); } }, 4000);
 });
 const P0 = P.slice();   // the built-in sample photos (used for little stamps / fallbacks that must be still images)
+/* lists the files inside one repo folder with a single git-tree request (cached 10 min in this tab); null = couldn't ask */
+const GH = { repo: 'mateovvg/Matty', branch: 'main' };
+async function listFolder(path){
+  const key = 'bd-tree:' + GH.repo; let files = null;
+  try { const o = JSON.parse(sessionStorage.getItem(key) || 'null'); if (o && Date.now() - o.t < 600e3 && Array.isArray(o.f)) files = o.f; } catch (e) {}
+  if (!files){
+    try {
+      const ctl = ('AbortController' in window) ? new AbortController() : null, tm = setTimeout(() => { try { ctl && ctl.abort(); } catch (e) {} }, 6000);
+      const r = await fetch(`https://api.github.com/repos/${GH.repo}/git/trees/${GH.branch}?recursive=1`, { headers: { Accept: 'application/vnd.github+json' }, signal: ctl ? ctl.signal : undefined });
+      clearTimeout(tm);
+      if (r.ok){ const j = await r.json(); if (j && Array.isArray(j.tree) && !j.truncated){ files = j.tree.filter(x => x.type === 'blob' && x.path.indexOf('birthday/') === 0).map(x => x.path); try { sessionStorage.setItem(key, JSON.stringify({ t: Date.now(), f: files })); } catch (e) {} } }
+    } catch (e) {}
+  }
+  if (!files) return null;
+  const pre = path.replace(/\/$/, '') + '/';
+  return files.filter(x => x.indexOf(pre) === 0).map(x => x.slice(pre.length)).sort((a, b) => a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' }));
+}
 let SL = { photos: 0, cover: false, restore: false, voices: [], music: false, songs: [] };
 async function resolveAssets(){
   // numbered photo pool: birthday/photos/1.jpg, 2.png, 3.webp …  (looks 4 at a time, stops at the first gap)
-  const found = [];
-  for (let n = 1; n <= C.maxPhotos; n += 4){
+  let found = [];
+  /* 🎲 RANDOM POOL: ONE GitHub request lists everything in birthday/photos/ — any file name, any picture/video format — and the order is shuffled on every visit.
+     (If GitHub can't be reached — offline, rate limit — the old numbered lookup 1, 2, 3 … below is used and shuffled too.) */
+  const listed = await listFolder(`${D}/photos`);
+  if (listed && listed.length){
+    const IMGRX = /\.(jpe?g|jfif|pjpeg|png|apng|webp|gif|avif|bmp|svg)$/i, VIDRX = /\.(mp4|webm|mov|m4v|ogv)$/i;
+    found = listed.filter(n => !/^scrolling\./i.test(n.split('/').pop())).map(n => ({ u: `${D}/photos/` + n.split('/').map(encodeURIComponent).join('/'), v: VIDRX.test(n), ok: IMGRX.test(n) || VIDRX.test(n) })).filter(f => f.ok).map(f => ({ u: f.u, v: f.v }));
+  }
+  const viaList = found.length > 0;
+  for (let n = 1; !viaList && n <= C.maxPhotos; n += 4){
     const batch = await Promise.all([0, 1, 2, 3].map(k => n + k <= C.maxPhotos ? Promise.all([probe(`${D}/photos/${n + k}`, IMG_EXT), probe(`${D}/photos/${n + k}`, VID_EXT, false, true)]).then(r => r[0] ? { u: r[0] } : r[1] ? { u: r[1], v: true } : null) : null));
     let gap = false; for (const u of batch){ if (u) found.push(u); else { gap = true; break; } }
     if (gap) break;
   }
+  for (let i = found.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [found[i], found[j]] = [found[j], found[i]]; }   // 🎲 new random order every visit
   if (found.length){ P.length = 0; found.forEach((f, i) => P.push({ src: f.u, vid: !!f.v, cap: C.photoCaptions[i] || ((f.v ? 'video ' : 'photo ') + (i + 1)) })); }
   C.introSrc = ''; C.introVid = false;
   for (const b of [`${D}/special/scrolling`, `${D}/scrolling`, `${D}/photos/scrolling`]){ const v = await probe(b, VID_EXT, false, true); if (v){ C.introSrc = v; C.introVid = true; break; } const im = await probe(b, IMG_EXT); if (im){ C.introSrc = im; break; } }
