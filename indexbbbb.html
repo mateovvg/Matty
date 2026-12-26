@@ -2203,6 +2203,11 @@
         html.bday-mode .cv-burst polygon { fill: var(--pink); }
         /* the tagline rides under the masthead */
         .hero[data-hero="cover"] .tagline { margin-top: 1.4rem; }
+        /* 📱 phones: Matty is BIG (≈88% of the width) and his bottom edge sits exactly on the top edge of the "Everything about Matty" card (✏️ width / the -.35rem tuck below) */
+        @media (max-width: 767.98px) {
+            .hero[data-hero="cover"] .cv-hero { width: min(90vw, 420px); margin: -1.6rem auto -.35rem; }
+            .hero[data-hero="cover"] .cv-l { margin-top: 0; }
+        }
         /* phones: masthead → Matty → cover story → button (the tablet/desktop extras stay hidden) */
         .cv-tag { display: none !important; }
         @media (min-width: 768px) {
@@ -3417,7 +3422,7 @@ html #garden[data-gstyle="noir"] .g-meta, html #garden[data-gstyle="noir"] .g-la
         <svg class="spark" style="left:8%;top:52%;animation-delay:1.4s" viewBox="0 0 100 100" aria-hidden="true"><use href="#spark"/></svg>
         <svg class="spark" style="right:9%;top:50%;animation-delay:.3s" viewBox="0 0 100 100" aria-hidden="true"><use href="#spark"/></svg>
 
-        <div class="mood-strip" aria-hidden="true"><span class="m1">Chill</span><span class="m2">Funny</span><span class="m3">Smart</span><span class="m4">Kind</span><span class="m5">Elite</span></div>
+        <div class="mood-strip" aria-hidden="true"><span class="m1">Chill</span><span class="m2">Funny</span><span class="m3">Smart</span><span class="m4">Kind</span><span class="m5">Loyal</span></div>
 
         <div class="relative z-10" data-aos="zoom-out">
             <div class="hero-pills"><span class="pill">MT-SS/26 — NO.001</span><span class="pill">100% Cute</span><span class="pill bday-only">🎂 Today's the day!</span></div>
@@ -3458,7 +3463,7 @@ html #garden[data-gstyle="noir"] .g-meta, html #garden[data-gstyle="noir"] .g-la
             <div class="cv-bar" aria-hidden="true"><i></i><span>MT-SS/26 — 0001</span></div>
         </aside>
         <aside class="cv cv-r" aria-label="Quick links">
-            <div class="cv-card cv-tr"><span class="cv-lab">Top 5 traits</span><b class="cv-h">Chill · Funny · Smart · Kind · Elite</b></div>
+            <div class="cv-card cv-tr"><span class="cv-lab">Top 5 traits</span><b class="cv-h">Chill · Funny · Smart · Kind · Loyal</b></div>
             <a class="cv-cta" href="#about">Start reading <span aria-hidden="true">↓</span></a>
         </aside>
         <div class="cv cv-burst" aria-hidden="true">
@@ -3787,13 +3792,15 @@ html #garden[data-gstyle="noir"] .g-meta, html #garden[data-gstyle="noir"] .g-la
 
         <section id="gallery" aria-labelledby="gallery-title"
                  x-data="{
-                    lightbox: null, tx: 0, ty: 0,
-                    get idx() { return this.lightbox ? GALLERY.findIndex((g) => g.url === this.lightbox.url) : -1; },
+                    lightbox: null, tx: 0, ty: 0, pics: GALLERY.slice(),
+                    /* 🎲 the 6 photos are re-picked from the images/ folder once GitHub answers (see GALLERY_READY) — this swaps them in under the loading screen */
+                    init() { try { (window.GALLERY_READY || Promise.resolve()).then(() => { this.pics = GALLERY.slice(); }); } catch (e) {} },
+                    get idx() { return this.lightbox ? this.pics.findIndex((g) => g.url === this.lightbox.url) : -1; },
                     /* ✏️ step to the next (+1) / previous (-1) photo, wrapping around, with a small slide-in */
                     go(n) {
                         if (!this.lightbox) return;
-                        const L = GALLERY.length;
-                        this.lightbox = GALLERY[(this.idx + n + L) % L];
+                        const L = this.pics.length;
+                        this.lightbox = this.pics[(this.idx + n + L) % L];
                         const img = this.$refs.lbImg;
                         if (img && img.animate && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
                             img.animate([{ transform: `translateX(${n * 46}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 280, easing: 'cubic-bezier(.2,.9,.3,1)' });
@@ -3815,12 +3822,12 @@ html #garden[data-gstyle="noir"] .g-meta, html #garden[data-gstyle="noir"] .g-la
                 <svg class="spark" style="left:8%;top:-6px" viewBox="0 0 100 100" aria-hidden="true"><use href="#spark"/></svg>
                 <svg class="spark" style="right:10%;top:10px;animation-delay:.7s" viewBox="0 0 100 100" aria-hidden="true"><use href="#spark"/></svg>
                 <h2 id="gallery-title" class="stack-title st-lg">Random Choices</h2>
-                <p class="mt-10 font-extrabold text-xs md:text-sm tracking-[0.3em] uppercase opacity-70">A fresh five every visit · tap any photo for a closer look ✨</p>
+                <p class="mt-10 font-extrabold text-xs md:text-sm tracking-[0.3em] uppercase opacity-70">A fresh six every visit · tap any photo for a closer look ✨</p>
             </div>
 
             <!-- ✏️ EDIT: gallery photos live in the GALLERY list near the top of the <script> at the bottom of this file -->
             <div class="photo-wall">
-                <template x-for="(p, i) in GALLERY" :key="p.title">
+                <template x-for="(p, i) in pics" :key="p.title">
                     <button type="button" class="polaroid" @click="lightbox = p" data-aos="fade-in" :data-aos-delay="(i % 4) * 60">
                         <span class="polaroid-pin" aria-hidden="true">📌</span>
                         <div class="polaroid-frame">
@@ -3842,7 +3849,7 @@ html #garden[data-gstyle="noir"] .g-meta, html #garden[data-gstyle="noir"] .g-la
                         <i class="fas fa-times" aria-hidden="true"></i>
                     </button>
                     <div class="lb-imgwrap" @touchstart.passive="swipeStart($event)" @touchend.passive="swipeEnd($event)">
-                        <span class="lb-count" aria-live="polite"><span x-text="idx + 1"></span> / <span x-text="GALLERY.length"></span></span>
+                        <span class="lb-count" aria-live="polite"><span x-text="idx + 1"></span> / <span x-text="pics.length"></span></span>
                         <button type="button" class="lb-nav lb-prev" @click="go(-1)" aria-label="Previous photo"><i class="fas fa-chevron-left" aria-hidden="true"></i></button>
                         <button type="button" class="lb-nav lb-next" @click="go(1)" aria-label="Next photo"><i class="fas fa-chevron-right" aria-hidden="true"></i></button>
                         <img x-ref="lbImg" :src="lightbox && lightbox.url" :alt="lightbox && lightbox.title">
@@ -4423,7 +4430,7 @@ html #garden[data-gstyle="noir"] .g-meta, html #garden[data-gstyle="noir"] .g-la
     <script>
         /* =========================================================
            ✏️ RANDOM CHOICES — the photo wall. GALLERY_POOL is every photo it can pick from (add/remove lines
-           here). Each visit shows 5 of them, picked at random, with the fixed titles + descriptions in GALLERY_TEXT
+           here). Each visit shows 6 of them, picked at random, with the fixed titles + descriptions in GALLERY_TEXT
            (general lines about Matty, so they fit any photo). Titles/descriptions show on the photo and in the full-screen view.
            Each photo keeps its OWN natural proportions (no forced cropping), so any size works.
            ========================================================= */
@@ -4437,28 +4444,31 @@ html #garden[data-gstyle="noir"] .g-meta, html #garden[data-gstyle="noir"] .g-la
             { url: 'images/cute-essence.jpg',  title: 'Cute Essence',    desc: 'The charm that never fades.',                    w: 1080, h: 1350 },
             { url: 'images/model-vibes.jpg',   title: 'Model Vibes',     desc: 'Stepping into the spotlight.',                   w: 1080, h: 1350 },
             { url: 'images/matcha-lover.jpg',  title: 'Matcha Lover',    desc: 'Finding peace in a cup of green.',               w: 1080, h: 1350 },
-            { url: 'images/birthday-cake.jpg', title: 'Birthday Cake',   desc: 'Celebrating another year of elite energy.',      w: 1350, h: 1080 },
+            { url: 'images/birthday-cake.jpg', title: 'Birthday Cake',   desc: 'Celebrating another year of good energy.',      w: 1350, h: 1080 },
             { url: 'images/foodie-moment.jpg', title: 'Foodie Moment',   desc: 'Good food, better company.',                     w: 1350, h: 1080 },
             { url: 'images/coffeeTime.jpg',    title: 'Coffee Time',     desc: 'Slow sips, big thoughts.',                       w: 1080, h: 1080 },
             { url: 'images/memoryWall.jpg',    title: 'Memory Wall',     desc: 'Every photo tells its own story.',               w: 1350, h: 1080 },
-            { url: 'images/shopping.jpg',      title: 'Shopping Spree',  desc: 'Retail therapy, elite style.',                   w: 1080, h: 1350 },
+            { url: 'images/shopping.jpg',      title: 'Shopping Spree',  desc: 'Retail therapy, Matty style.',                   w: 1080, h: 1350 },
             { url: 'images/snipeTime.jpg',     title: 'Snipe Time',      desc: 'Locked in, one shot at a time.',                 w: 1600, h: 900 }
         ];
 
-        /* ✏️ the 5 fixed titles + descriptions (slot 1…5). Same words whichever photo lands in the slot — all about Matty. */
+        /* ✏️ the 6 fixed titles + descriptions (slot 1…6). Same words whichever photo lands in the slot — warm, general lines about Matty that fit ANY picture of him. */
         const GALLERY_TEXT = [
             { title: 'Matty',          desc: 'The one and only. Always up to something good.' },
             { title: 'Pure Vibes',     desc: 'Wherever he goes, the mood gets better.' },
-            { title: 'Elite Energy',   desc: 'Calm, confident and impossible to ignore.' },
+            { title: 'Good Energy',    desc: 'Calm, confident and impossible to ignore.' },
             { title: 'Little Moments', desc: 'The small things are always more fun with him.' },
-            { title: 'Our Matty',      desc: 'Loved by everyone lucky enough to know him.' }
+            { title: 'Our Matty',      desc: 'Loved by everyone lucky enough to know him.' },
+            { title: 'Sunshine Mode',  desc: 'A smile that makes any day a little brighter.' }
         ];
-        /* 🎲 5 random photos from the pool on every visit (Fisher–Yates), each wearing its slot's fixed text */
-        const GALLERY = (() => {
-            const a = GALLERY_POOL.slice();
-            for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
-            return a.slice(0, GALLERY_TEXT.length).map((p, i) => Object.assign({}, p, GALLERY_TEXT[i]));
-        })();
+        /* 🎲 6 random photos on every visit. First the built-in pool (so the wall is never empty); then, as soon as GitHub lists the images/ folder
+           (ROOT of images/ only — not the sub-folders; any file name, any picture format), the 6 are re-picked from EVERYTHING in that folder.
+           GALLERY_EXCLUDE = file names that must never appear on the wall (the supporter photo, the victory card, logos…). ✏️ edit if needed. */
+        const GALLERY_EXCLUDE = /^(nef|victory|logo|favicon|icon|og|qr|filename)/i;
+        const GALLERY = [];
+        const galShuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+        const galFill = (list) => { GALLERY.splice(0, GALLERY.length, ...galShuffle(list).slice(0, GALLERY_TEXT.length).map((p, i) => Object.assign({}, p, GALLERY_TEXT[i]))); };
+        galFill(GALLERY_POOL);
 
         /* =========================================================
            ✏️ CHARACTER SPOTLIGHT — one entry per character cutout (key
@@ -4996,7 +5006,7 @@ html #garden[data-gstyle="noir"] .g-meta, html #garden[data-gstyle="noir"] .g-la
            The card is drawn on a <canvas> (1080×1350) so it can be saved as a PNG.
            ========================================================= */
         const CARD_OCCASIONS = [
-            { id: 'birthday', label: 'Birthday 🎂',     head: ['HAPPY', 'BIRTHDAY'], line: 'Wishing you a day full of cake, laughs and elite energy!' },
+            { id: 'birthday', label: 'Birthday 🎂',     head: ['HAPPY', 'BIRTHDAY'], line: 'Wishing you a day full of cake, laughs and happy energy!' },
             { id: 'congrats', label: 'Congrats 🎉',     head: ['CONGRATS!'],         line: 'So proud of you. You absolutely crushed it!' },
             { id: 'thanks',   label: 'Thank you 💜',    head: ['THANK', 'YOU'],      line: 'You make everything better just by being you.' },
             { id: 'luck',     label: 'Good luck 🍀',    head: ['GOOD', 'LUCK'],      line: "Go show them what you've got. You were made for this!" },
@@ -6354,6 +6364,21 @@ html #garden[data-gstyle="noir"] .g-meta, html #garden[data-gstyle="noir"] .g-la
             }
             return { list: list };
         })();
+        /* 🎲 RANDOM CHOICES from the whole images/ folder: lists the files that sit directly in images/ (any name, any picture format), re-picks the 6 and reads each one's real size */
+        window.GALLERY_READY = (async () => {
+            try {
+                const names = window.MattyGH ? await window.MattyGH.list('images', 5 * 60e3) : null;
+                const ok = (names || []).filter((n) => n.indexOf('/') < 0 && !GALLERY_EXCLUDE.test(n));
+                if (ok.length >= 1) {
+                    const pool = ok.map((n) => ({ url: 'images/' + encodeURIComponent(n), w: 1080, h: 1350 }));
+                    galFill(pool);
+                    await Promise.race([
+                        Promise.all(GALLERY.map((g) => new Promise((res) => { const im = new Image(); im.onload = () => { if (im.naturalWidth) { g.w = im.naturalWidth; g.h = im.naturalHeight; } res(); }; im.onerror = res; im.src = g.url; }))),
+                        new Promise((r) => setTimeout(r, 2500))
+                    ]);
+                }
+            } catch (e) { /* keep the built-in pool */ }
+        })();
         const JOURNEYS = [
             { place: 'Ecuador',                  country: 'Ecuador',                  flag: '🇪🇨', folder: 'ecuador',                  pin: [-1.83, -78.18], note: 'Where the legend began. Born here — and the world has never been the same.' },
             { place: 'Panama',                  country: 'Panama',                   flag: '🇵🇦', folder: 'panama',                   pin: [8.98, -79.52], note: 'Canal ships, rainforest edges and a skyline that keeps surprising you.' },
@@ -6747,6 +6772,7 @@ html #garden[data-gstyle="noir"] .g-meta, html #garden[data-gstyle="noir"] .g-la
                 // Alpine calls this automatically once, as soon as the page's x-data is set up
                 init() {
                     this.$watch('showGamesMenu', (v) => this._freezeBg(v)); // 🧊 lock + pause the page behind the Mini Games window
+                    const bootPreload = () => {
                     const urls = [
                         ...GALLERY.map(p => p.url),
                         ...Object.values(CHAR_DATA).map(c => c.img)
@@ -6799,6 +6825,9 @@ html #garden[data-gstyle="noir"] .g-meta, html #garden[data-gstyle="noir"] .g-la
                             img.onerror = bump;
                         }
                     });
+                    };   // end of bootPreload
+                    // the gallery's 6 photos are picked from the images/ folder first (max ~3 s), then everything is preloaded under the loading screen
+                    Promise.race([window.GALLERY_READY || Promise.resolve(), new Promise((r) => setTimeout(r, 3200))]).then(bootPreload, bootPreload);
                     // failsafe: a slow connection or a blocked asset can never hold the
                     // page hostage — after 6s, show it as-is (images just load normally from there)
                     setTimeout(() => { this.assetsReady = true; }, 6000);
