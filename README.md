@@ -461,3 +461,5 @@ A small window that shows **once per visitor** (≈1.4 s after the loading scree
 - TV secret videos are named exactly like their code: `videos/2600.mp4`, `videos/1234.mp4` (the old 1234 text message is gone).
 - `birthday/photos/` is read at random: any file name, any picture/video format; the order is shuffled every visit (one GitHub request; falls back to numbered 1, 2, 3… if GitHub can't be reached).
 - Site-album card: numbers show `+`, deployments +175, footer says SPECIAL CARD; Movie-poster card design: the character is smaller and sits above the title.
+
+- Random Choices: 6 photos picked at random from the ROOT of images/ (any name/format; nef, victory, logo… excluded via GALLERY_EXCLUDE), fixed warm captions in GALLERY_TEXT.
