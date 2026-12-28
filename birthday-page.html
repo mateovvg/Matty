@@ -71,6 +71,14 @@ body.showmap .mapb{display:block}
 .gate.on{display:grid}
 .gate h1{font:400 clamp(2rem,7vw,4rem)/1 var(--ff-display)}
 .gate p{max-width:34rem;margin:1rem auto}
+.start{position:fixed;inset:0;z-index:2100;display:none;place-items:center;text-align:center;padding:2rem;background:radial-gradient(circle at 50% 38%,#fff7df 0,var(--paper) 62%);transition:opacity .6s ease,visibility .6s}
+.start.on{display:grid}
+.start.out{opacity:0;visibility:hidden;pointer-events:none}
+.start h1{font:400 clamp(2.6rem,12vw,6.5rem)/.95 var(--ff-display);color:var(--red);text-wrap:balance;text-shadow:3px 3px 0 var(--ink)}
+.start p{font:400 clamp(1rem,3.6vw,1.5rem)/1.5 var(--ff-type);max-width:30rem;margin:1.4rem auto 2rem}
+.start .btn{font-size:clamp(1.1rem,4vw,1.5rem);padding:1rem 2.6rem;cursor:pointer;border:0;animation:stBob 1.6s ease-in-out infinite alternate}
+@keyframes stBob{to{transform:translateY(-5px)}}
+@media (prefers-reduced-motion:reduce){.start .btn{animation:none}.start{transition:none}}
 .gate .cd{font:400 clamp(1.4rem,5vw,2.4rem) var(--ff-type);color:var(--red)}
 
 /* ---------- 1 · GAZETTE COVER ---------- */
@@ -727,6 +735,14 @@ const CONFIG = {
 
 <!-- gate (only when the real rules are simulated) -->
 <button class="bgb on" id="bgBtn" aria-pressed="true" aria-label="Background music on or off"><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><span id="bgTx">MUSIC</span></button><div class="bgh" id="bgHint" role="status">♪ Tap anywhere to start the music</div>
+<!-- start screen: the tap on "Start" is what lets the browser play the music right away -->
+<div class="start" id="start" role="dialog" aria-modal="true" aria-labelledby="stT">
+  <div>
+    <h1 id="stT">Happy Birthday</h1>
+    <p>If u r ready, click “start”</p>
+    <button type="button" class="btn" id="startGo">Start</button>
+  </div>
+</div>
 <div class="gate" id="gate" role="dialog" aria-modal="true" aria-labelledby="gt">
   <div>
     <h1 id="gt">Not yet…</h1>
@@ -1178,15 +1194,17 @@ function bgUpdate(){ if (!bg.started) return; const on = bg.want && !bg.holders.
 function duck(k, on){ on ? bg.holders.add(k) : bg.holders.delete(k); bgUpdate(); }
 function bgUI(){ const on = bg.started && bg.want; $('#bgBtn').setAttribute('aria-pressed', on); $('#bgBtn').classList.toggle('on', on); $('#bgTx').textContent = on ? 'MUSIC ON' : 'MUSIC OFF'; $('#bgHint').classList.toggle('on', !bg.started && bg.want && MU.enabled && gestureWait); }
 let gestureWait = false;
-const GEST = ['pointerdown', 'keydown', 'touchstart'];
+const GEST = ['pointerdown', 'pointerup', 'mousedown', 'touchstart', 'touchend', 'click', 'keydown'];   // the browser only unlocks sound on a real tap / key, so the FIRST one of any kind starts the music
 function bgOk(){ bg.started = true; GEST.forEach(g => removeEventListener(g, bgGesture, true)); gestureWait = false; bgUI(); bgUpdate(); }
 function bgTry(){ if (!MU.enabled || bg.started) return; 
   if (bg.mode === 'file'){ bg.el.play().then(bgOk).catch(wait); }
-  else { try { mkSynth(); if (actx.state === 'running') bgOk(); else wait(); } catch (e) { wait(); } } }
+  else { try { mkSynth(); if (actx.state === 'running') bgOk(); else { wait(); actx.resume().then(() => { if (actx.state === 'running') bgOk(); }).catch(() => {}); } } catch (e) { wait(); } } }
 function wait(){ if (gestureWait) return; gestureWait = true; GEST.forEach(g => addEventListener(g, bgGesture, true)); bgUI(); }
 function bgGesture(e){ if (e.target && e.target.closest && e.target.closest('#bgBtn')) return; if (!bg.want) return; bgTry(); }
 $('#bgBtn').onclick = () => { if (!MU.enabled) return; if (!bg.started){ bg.want = true; safe.set('mty-bgm', 'on'); bgTry(); setTimeout(bgUI, 300); return; } bg.want = !bg.want; safe.set('mty-bgm', bg.want ? 'on' : 'off'); bgUI(); bgUpdate(); };
-document.addEventListener('visibilitychange', bgUpdate);
+document.addEventListener('visibilitychange', () => { bgUpdate(); if (!document.hidden && bg.want && !bg.started) bgTry(); });
+addEventListener('pageshow', () => { if (bg.want && !bg.started) bgTry(); });
+addEventListener('load', () => { if (bg.want && !bg.started) bgTry(); });
 if (!MU.enabled) $('#bgBtn').hidden = true; else { bgUI(); if (bg.want) bgTry(); }
 window.__bgm = { level: () => bg.cur, started: () => bg.started, holders: () => [...bg.holders], mode: bg.mode, volOK: bg.volOK };
 
@@ -1381,6 +1399,19 @@ $('#dvReal').onchange = applyGate;
 $('#dvApply').onclick = () => { const v = $('#dvDate').value.trim(); fakeNow = v ? Date.parse(v + 'T12:00:00+03:00') : null; if (v && isNaN(fakeNow)) fakeNow = null; drawCd(); applyGate(); };
 $('#dvReset').onclick = () => { safe.del(KEY); applyGate(); };
 $('#dvReal').checked = !C.sampleAlwaysOpen; applyGate();
+/* ---------- start screen: shown first; the click starts the background music (a tap is the only thing browsers accept for sound) ---------- */
+(function(){
+  const st = $('#start'), main = $('#main'); if (!st) return;
+  if ($('#gate').classList.contains('on') || new URLSearchParams(location.search).has('nostart')){ st.remove(); return; }
+  window.__startWait = true; st.classList.add('on'); document.body.style.overflow = 'hidden'; if (main) main.inert = true;
+  const go = $('#startGo'); try { go.focus({ preventScroll: true }); } catch (e) {}
+  go.onclick = () => {
+    st.classList.add('out'); document.body.style.overflow = ''; if (main) main.inert = false;
+    if (MU.enabled && bg.want) bgTry();
+    window.__startWait = false; if (window.__introPending){ window.__introPending = false; if (window.__flPlay) window.__flPlay(); }   // the opening message starts right after "Start"
+    setTimeout(() => st.remove(), 700);
+  };
+})();
 const qs = new URLSearchParams(location.search); if (qs.get('dev') === '1' || qs.get('map') === '1') document.documentElement.classList.add('devon'); if (qs.get('real') === '1'){ $('#dvReal').checked = true; applyGate(); }
 })();
 </script>
@@ -1577,6 +1608,7 @@ function play(){
    if(last){later(function(){sparks(150);lamp.classList.add('flare')},1500)}},t);t+=hold+(last?0:800)})(i);
  later(openLight,t);
 }
+window.__flPlay=play;
 $('flSkip').onclick=openLight;
 /* ---------- the end window ---------- */
 var endShown=false,io;
@@ -1617,7 +1649,7 @@ function initMain(){
  [].forEach.call(document.querySelectorAll('.fm-blk'),function(b){wio.observe(b)});
 }
 var tt;function toast(t){var e=$('fmToast');e.textContent=t;e.classList.add('on');clearTimeout(tt);tt=setTimeout(function(){e.classList.remove('on')},2800)}
-if(location.search.indexOf('flow=0')>-1){intro.hidden=true;$('flPill').classList.add('on');watchEnd()}else{window.addEventListener('load',function(){setTimeout(play,350)})}
+if(location.search.indexOf('flow=0')>-1){intro.hidden=true;$('flPill').classList.add('on');watchEnd()}else{window.addEventListener('load',function(){setTimeout(function(){if(window.__startWait)window.__introPending=true;else play()},350)})}
 if(location.search.indexOf('main=1')>-1){window.addEventListener('load',function(){intro.hidden=true;document.documentElement.classList.remove('fl-lock');toMain()})}
 })();
 </script>
