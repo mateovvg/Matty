@@ -262,7 +262,7 @@ Code: CSS block "PAGE THEMES", the `#th-fab` / `#th-sheet` markup, and the "PAGE
 On the birthday (visitor's local date), or any day with `index.html?birthday=1`, the site becomes a party: hot-pink wall, golden sunburst, spotlight beams, glitter, confetti, balloons, a letter bunting, polka-dot act bars, a welcome pop-up and scroll "wishes" (edit them in `initBirthdayWishes()` → `WISHES`). The hero turns into a vintage newspaper cover, "The Matty Gazette" (`.gz`, picture `images/cover/matty-gazette.*`).
 
 - A secret TV code unlocks a longer **Birthday style** for several days (see section 8).
-- On **29 December, Qatar time**, the site sends each visitor once per tab to `birthday-page.html`. Test: `index.html?bdaypage=1`. Skip: `?nobday=1`.
+- On **29 December, Qatar time**, and for as many days as `window.BDAY_PAGE.days` says (default 2 = the birthday plus one extra day), the site sends each visitor once per tab to `birthday-page.html`. Test: `index.html?bdaypage=1`. Skip: `?nobday=1`. Keep `daysOpen` in `birthday-page.html` (how long the page itself stays open) equal to or larger than `days`.
 - Reduced-motion visitors get no beams or glitter. Nothing at all renders on normal days.
 
 ### Magazine-cover hero
