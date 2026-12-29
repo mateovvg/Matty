@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="prestart">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -45,6 +45,10 @@ h2.big em{font:italic 400 1em var(--ff-serif);color:var(--red)}
 .grain::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:40;opacity:.45;mix-blend-mode:multiply;
  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .45 0 0 0 0 .4 0 0 0 .35 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E")}
 .dark.grain::after{mix-blend-mode:overlay;opacity:.55}
+html.prestart,html.prestart body{overflow:hidden}
+html.prestart body>*:not(#start){visibility:hidden!important}
+html.prestart #flIntro{display:none!important}
+.start .btn:disabled{opacity:.6;cursor:wait;animation:none}
 /* reveal */
 .rv{opacity:0;transform:translateY(26px);transition:opacity .8s,transform .8s cubic-bezier(.2,.7,.2,1)}
 .rv.on{opacity:1;transform:none}
@@ -736,13 +740,14 @@ const CONFIG = {
 <!-- gate (only when the real rules are simulated) -->
 <button class="bgb on" id="bgBtn" aria-pressed="true" aria-label="Background music on or off"><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><span id="bgTx">MUSIC</span></button><div class="bgh" id="bgHint" role="status">♪ Tap anywhere to start the music</div>
 <!-- start screen: the tap on "Start" is what lets the browser play the music right away -->
-<div class="start" id="start" role="dialog" aria-modal="true" aria-labelledby="stT">
+<div class="start on" id="start" role="dialog" aria-modal="true" aria-labelledby="stT">
   <div>
     <h1 id="stT">Happy Birthday</h1>
     <p>If u r ready, click “start”</p>
-    <button type="button" class="btn" id="startGo">Start</button>
+    <button type="button" class="btn" id="startGo" disabled>Loading…</button>
   </div>
 </div>
+<script>window.__startWait = !new URLSearchParams(location.search).has('nostart'); if (!window.__startWait){ document.documentElement.classList.remove('prestart'); document.getElementById('start').classList.remove('on'); }</script>
 <div class="gate" id="gate" role="dialog" aria-modal="true" aria-labelledby="gt">
   <div>
     <h1 id="gt">Not yet…</h1>
@@ -1087,7 +1092,7 @@ async function resolveAssets(){
   SL = { intro: !!C.introSrc, photos: found.length, cover: !!cover, restore: !!rest, voices: vs.map(Boolean), music: !!mus, songs: sgs.map(Boolean), vsong: !!vsg, gifs: gfs.map(Boolean) };
   window.__assets = { intro: !!C.introSrc, videos: found.filter(f => f.v).length, photos: found.length, cover: !!cover, restore: !!rest, voices: vs.filter(Boolean).length };
 }
-await resolveAssets();
+await resolveAssets().catch(() => {});
 const mk = (i, cls, still) => { const q = P[i % P.length]; let im;
   if (q.vid && !still){ im = document.createElement('video'); im.muted = true; im.playsInline = true; im.setAttribute('playsinline', ''); im.preload = 'metadata'; im.loop = false; im.src = q.src + '#t=0.1'; }
   else { const st = q.vid ? P0[i % P0.length] : q; im = new Image(); im.src = st.src; im.alt = st.cap; im.decoding = 'async'; }
@@ -1136,7 +1141,7 @@ function burst(){ if (RM) return; const cols = ['#c9372c', '#e3a52b', '#1f4b4a',
 function tick(){ cx.clearRect(0, 0, cv.width, cv.height); parts = parts.filter(p => p.life-- > 0);
   parts.forEach(p => { p.vy += .35; p.x += p.vx; p.y += p.vy; p.vx *= .99; p.a += p.va; cx.save(); cx.translate(p.x, p.y); cx.rotate(p.a); cx.fillStyle = p.c; cx.fillRect(-p.r / 2, -p.r / 4, p.r, p.r / 2); cx.restore(); });
   raf = parts.length ? requestAnimationFrame(tick) : 0; if (!raf) cx.clearRect(0, 0, cv.width, cv.height); }
-if (!RM) setTimeout(burst, 600);
+if (!RM && !window.__startWait) setTimeout(burst, 600);
 
 /* ---------- Countdown (Qatar time) ---------- */
 const cd = $('#cd');
@@ -1196,7 +1201,7 @@ function bgUI(){ const on = bg.started && bg.want; $('#bgBtn').setAttribute('ari
 let gestureWait = false;
 const GEST = ['pointerdown', 'pointerup', 'mousedown', 'touchstart', 'touchend', 'click', 'keydown'];   // the browser only unlocks sound on a real tap / key, so the FIRST one of any kind starts the music
 function bgOk(){ bg.started = true; GEST.forEach(g => removeEventListener(g, bgGesture, true)); gestureWait = false; bgUI(); bgUpdate(); }
-function bgTry(){ if (!MU.enabled || bg.started) return; 
+function bgTry(){ if (window.__startWait || !MU.enabled || bg.started) return; 
   if (bg.mode === 'file'){ bg.el.play().then(bgOk).catch(wait); }
   else { try { mkSynth(); if (actx.state === 'running') bgOk(); else { wait(); actx.resume().then(() => { if (actx.state === 'running') bgOk(); }).catch(() => {}); } } catch (e) { wait(); } } }
 function wait(){ if (gestureWait) return; gestureWait = true; GEST.forEach(g => addEventListener(g, bgGesture, true)); bgUI(); }
@@ -1402,13 +1407,15 @@ $('#dvReal').checked = !C.sampleAlwaysOpen; applyGate();
 /* ---------- start screen: shown first; the click starts the background music (a tap is the only thing browsers accept for sound) ---------- */
 (function(){
   const st = $('#start'), main = $('#main'); if (!st) return;
-  if ($('#gate').classList.contains('on') || new URLSearchParams(location.search).has('nostart')){ st.remove(); return; }
-  window.__startWait = true; st.classList.add('on'); document.body.style.overflow = 'hidden'; if (main) main.inert = true;
-  const go = $('#startGo'); try { go.focus({ preventScroll: true }); } catch (e) {}
+  const release = () => { window.__startWait = false; document.documentElement.classList.remove('prestart'); if (window.__introPending){ window.__introPending = false; if (window.__flPlay) window.__flPlay(); } };
+  if ($('#gate').classList.contains('on') || new URLSearchParams(location.search).has('nostart')){ st.remove(); release(); return; }
+  if (main) main.inert = true;
+  const go = $('#startGo'); go.disabled = false; go.textContent = 'Start'; try { go.focus({ preventScroll: true }); } catch (e) {}
   go.onclick = () => {
-    st.classList.add('out'); document.body.style.overflow = ''; if (main) main.inert = false;
-    if (MU.enabled && bg.want) bgTry();
-    window.__startWait = false; if (window.__introPending){ window.__introPending = false; if (window.__flPlay) window.__flPlay(); }   // the opening message starts right after "Start"
+    st.classList.add('out'); if (main) main.inert = false;
+    window.__startWait = false; bg.want = true; safe.set('mty-bgm', 'on'); bgTry();   // song starts from this tap
+    release();   // then the intro and the page
+    if (!RM) setTimeout(burst, 600);
     setTimeout(() => st.remove(), 700);
   };
 })();
