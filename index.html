@@ -6,13 +6,16 @@
        On Matty's birthday — by QATAR time — the visitor lands on the special birthday page first; its "Go to the main site" button
        brings them back here (?nobday=1, and the tab remembers it, so there is no loop). Test any day with  ?bdaypage=1  ·  skip it with  ?nobday=1
        ✏️ month/day must match BIRTHDAY in the main script · page = the file that lives next to index.html */
-    window.BDAY_PAGE = { url: 'birthday-page.html', month: 12, day: 29, tz: 'Asia/Qatar', auto: true, flag: 'matty-bday-page-seen' };
+    window.BDAY_PAGE = { url: 'birthday-page.html', month: 12, day: 29, days: 2, /* ✏️ days = how many days the page opens by itself: 2 = the birthday + 1 extra day (3 = +2 extra …) */ tz: 'Asia/Qatar', auto: true, flag: 'matty-bday-page-seen' };
     (function () { try {
         var B = window.BDAY_PAGE, q = location.search;
         if (!B.auto || /[?&]nobday=1\b/.test(q) || /[?&]birthday=1\b/.test(q)) return;
         var force = /[?&]bdaypage=1\b/.test(q), on = force;
         if (!on) { var p = new Intl.DateTimeFormat('en-US', { timeZone: B.tz, month: 'numeric', day: 'numeric' }).formatToParts(new Date()), m = 0, d = 0;
-            p.forEach(function (x) { if (x.type === 'month') m = +x.value; if (x.type === 'day') d = +x.value; }); on = m === B.month && d === B.day; }
+            var y = 0; p = new Intl.DateTimeFormat('en-US', { timeZone: B.tz, year: 'numeric', month: 'numeric', day: 'numeric' }).formatToParts(new Date());
+            p.forEach(function (x) { if (x.type === 'year') y = +x.value; if (x.type === 'month') m = +x.value; if (x.type === 'day') d = +x.value; });
+            var gone = Math.round((Date.UTC(y, m - 1, d) - Date.UTC(y, B.month - 1, B.day)) / 864e5);   // days since the birthday (Qatar date)
+            on = gone >= 0 && gone < (B.days || 1); }
         if (!on) return;
         try { if (!force && sessionStorage.getItem(B.flag)) return; } catch (e) {}
         location.replace(B.url + '?from=main');
