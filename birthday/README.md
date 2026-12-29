@@ -198,7 +198,7 @@ Other settings in `CONFIG`: `birthYear` and `secretCode` (the code that unlocks 
 
 ## 12. Link with the main site
 
-- On **29 December, Qatar time**, `index.html` sends each visitor to `birthday-page.html` first (once per browser tab). Skip with `?nobday=1`. The page name and date are set at the top of `index.html` (`window.BDAY_PAGE`).
+- On **29 December, Qatar time** and for `BDAY_PAGE.days` days in total (default 2: the birthday plus one extra day), `index.html` sends each visitor to `birthday-page.html` first (once per browser tab). `CONFIG.daysOpen` in `birthday-page.html` is how long the page itself stays open (default 2, until 30 December) — keep it equal to or larger than `days`. Skip with `?nobday=1`. The page name and date are set at the top of `index.html` (`window.BDAY_PAGE`).
 - On the main site's TV, tuner code **2001** opens this page.
 - The page's **"Go to the main site"** button returns to `index.html?birthday=1&nobday=1` (the real site in its birthday theme).
 - Files that must be in the repository root: `index.html`, `birthday-page.html` and the `birthday/` folder.
